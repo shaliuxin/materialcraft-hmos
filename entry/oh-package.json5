@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "MaterialCraft entry module",
+  "main": "",
+  "author": "",
+  "license": "MIT OR Apache-2.0",
+  "dependencies": {"libmaterialcraft.so": "file:./src/main/cpp/types/libmaterialcraft"}
+}

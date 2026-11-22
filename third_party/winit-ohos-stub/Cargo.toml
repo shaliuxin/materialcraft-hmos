@@ -1,0 +1,37 @@
+[package]
+name = "winit"
+version = "0.30.13"
+edition = "2021"
+rust-version = "1.85"
+description = "HarmonyOS stub of winit 0.30.13 (API surface only, never linked)"
+license = "Apache-2.0 OR MIT"
+publish = false
+
+# Why this crate exists, and why stubbing is correct here rather than patching
+# the real winit, is documented in src/lib.rs.
+#
+# Feature names mirror the real crate so that downstream `winit/x11`,
+# `winit/wayland`, `winit/default`, `winit/rwh_06`, `winit/android-*` requests
+# from egui-winit / eframe / egui-wgpu resolve. None of them enable any code:
+# the stub has no platform backends at all.
+
+[features]
+default = []
+x11 = []
+wayland = []
+rwh_06 = []
+android-game-activity = []
+android-native-activity = []
+serde = []
+
+[dependencies]
+# winit re-exports these (`pub use cursor_icon::CursorIcon` etc.). egui-winit
+# and egui-wgpu reach through `winit::` for them, so depend on the same crate
+# versions the real winit uses and re-export. This keeps the stub's types
+# structurally identical to upstream, which is what makes egui-winit's
+# pattern-matches type-check.
+bitflags = "2.13.2"
+cursor-icon = "1.2.0"
+dpi = "0.1.2"
+raw-window-handle = "0.6"
+smol_str = "0.2.2"

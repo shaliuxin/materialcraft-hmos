@@ -1,0 +1,57 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\mingh\\.ohos\\config\\default_materialcraft-hmos_oo2q2OYyROFsLemwNBVyCNoor8An1Oyy3ryccLNT4Xc=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B5A1844E8B6CFAD87ED8D02E0DC4C3E7F7C95FB9B9D207D48AE73F7B421DD7477D36B523EA58515",
+          "profile": "C:\\Users\\mingh\\.ohos\\config\\default_materialcraft-hmos_oo2q2OYyROFsLemwNBVyCNoor8An1Oyy3ryccLNT4Xc=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\mingh\\.ohos\\config\\default_materialcraft-hmos_oo2q2OYyROFsLemwNBVyCNoor8An1Oyy3ryccLNT4Xc=.p12",
+          "storePassword": "0000001B3D474189C89A6DBAC0E142F73D75CED58A18531225FCD258DDCFB3D2DE0898778C4955D08B8B8E"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compileSdkVersion": "26.0.0",
+        "targetSdkVersion": "26.0.0",
+        "compatibleSdkVersion": "26.0.0",
+        "runtimeOS": "HarmonyOS"
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ],
+    "capabilities": [
+      {
+        "bundleName": "cn.shaliuxin.materialcraft",
+        "config": []
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

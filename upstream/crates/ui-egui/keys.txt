@@ -1,0 +1,397 @@
+$pos
+$size
+(checker)
+.mcmat export isn't available yet (#190)
+1024 px
+16 bits
+16 bits per channel
+16 bits per channel float (HDR)
+2048 px
+256 px
+2D View
+32 bits float
+32 bits per channel float (HDR)
+3D pan limit (mesh radii)
+3D pan speed
+3D View
+512 px
+8 bits
+8 bits per channel
+A folder: material.mtlx, material.json, resources/ and the optional preview.png
+About MaterialCraft
+About MaterialCraft...
+Absolute
+Accent color
+Actual pixels
+Add
+Add Comment
+Add comment
+Add Dot node
+Add Frame
+Add frame around selection
+Add frame around the selection
+Add Navigation pin
+Add navigation pin
+Add node
+Add Output nodes with usages (base color, normal, ...) to see the material
+Align centers horizontally
+Align centers vertically
+Align left
+Align top
+All
+All nodes
+Amber
+An open-source Crafting App by the ArtCraft team and community.
+And
+Apply
+Arc tangent 2
+ArtCraft website...
+As JSON
+Atomic nodes
+Attributes
+Automatic (16 bits for normal and height)
+Automatic export when outputs change
+Autosave every (minutes, 0 = off)
+Bad function
+Bake every control
+Base parameters
+Batch
+Bind to input
+Bit depth
+Blends
+Blue
+Boolean
+Brick wall
+Brightness
+Cache
+Camera
+Cancel
+Cast
+Ceil
+Check at least one output to export
+Check for updates...
+Choose a folder to export to
+Choose...
+Clamp
+Clear cache
+Clear recent packages
+Close
+Close all
+color space
+Community (Discord)
+Comparison
+Compute graph
+Computing...
+Console
+Constant
+Control
+Copper
+Copy
+Copy selection
+Coral
+Cosine
+Couldn't export
+Couldn't import
+Couldn't load
+Couldn't open
+Couldn't save
+Create
+Create graph from selection
+Create graph in
+Cube
+Cut
+Cyan
+Cylinder
+Dark
+Default
+Delete
+Delete and relink
+Delete input
+Delete preset
+Delete selection
+Destination
+DirectX (Y-)
+Disable selection
+Displacement scale
+Display
+Distribute horizontally
+Distribute vertically
+Division
+Documentation
+Documentation...
+Dot Product
+Double-click a node to show it here
+Downloaded
+Duplicate
+Duplicate selection
+Duplicate selection without link
+Edit
+Edit function graph...
+Empty
+Empty package
+Engine
+Environment
+Environment background
+Equal
+Exit
+Explorer
+Exponential
+Export
+Export material...
+Export outputs
+Export outputs...
+Export outputs... (Ctrl+Shift+E)
+Export settings saved
+Exported
+Exported color space
+Expose as graph input
+Exposed parameters
+Exposure
+File
+File names
+files
+Filters
+Fit
+Float
+Float2
+Float3
+Float4
+Flood fill
+Floor
+Folder
+Format
+Fractional part
+Frame all
+Frame all (F)
+Frame all / the selection
+From graph
+Front
+Full size
+full size
+Function
+function
+Function graph
+function nodes
+Function of
+Get variable
+Go to pin
+Graph
+Graph instance
+Graph items
+Graph name
+Graph's size
+Graph...
+Graphs in this package
+Greater
+Greater or equal
+Green
+Height (parallax) depth
+Help
+Histogram
+History
+Home
+Home screen...
+Icons
+If...Else
+Import bitmap...
+Imported
+Include preview.png
+Input parameters
+Input previews
+Instance parameters
+Integer
+Interface scale
+Join the community (Discord)...
+Keep supported controls
+Key at
+Language
+Last compute
+Lava rock
+Length
+Library
+Light
+Linear interpolation
+Link width and height
+List
+Load mesh...
+Logarithm
+Logical
+Lower
+Lower or equal
+Mat ball
+Material filters
+MaterialX export isn't available yet (#190)
+Maximum
+Medium dark
+Medium light
+Minimum
+Modulo
+Mossy ground
+Multiplication
+Name
+Negation
+New
+New graph
+New graph...
+New graph... (Ctrl+N)
+New random seed
+Night
+No font on this system can show this language
+No graph is open
+No graph with outputs
+No matching node
+No presets yet
+No recent packages
+Node search (over the graph)
+Node-based procedural materials, built in pure Rust.
+Noises
+None
+Normal
+Normal orientation
+Normalize
+Not
+not available yet
+Not equal
+Nothing matches
+Open
+Open graph
+Open package...
+Open package... (Ctrl+O)
+Open...
+Opened
+OpenGL (Y+)
+Operator
+Ops
+Or
+Output format
+Output size
+Output's format
+Outputs
+Overcast
+Painted metal plates
+Pan the camera
+Pan the graph
+Parent size:
+Paste
+Pattern
+Patterns
+PBR material (outputs only)
+Perlin noise
+Pick an image file (a mesh map baked in TextureCraft)
+Pink
+Plane
+Polished marble
+Power
+Preferences
+Preferences...
+Preset name
+Presets
+Preview
+Preview size
+Preview size while editing
+Properties
+Publishing arrives with the new .mcmat format (#190); these options are kept for it
+Random
+Random seed
+Recent
+Recent packages
+Redo
+Redo (Ctrl+Y)
+Relative to input
+Relative to parent
+Reload resources
+Remove function
+Render time
+Renderer
+Report a bug...
+Reset layout
+Reset parameters
+Reset scene
+Reset to default
+Resolution
+Resources
+Revert
+Right-click a node parameter > Expose as graph input
+Rotation
+Rounded cube
+Rusty metal
+Sample Color
+Sample Gray
+Samplers
+Samples
+Save
+Save (Ctrl+S)
+Save as...
+Save image...
+Save package
+Save preset
+Save settings
+Saved
+Scene
+Search
+Search nodes...
+Select all
+Select downstream nodes
+Select upstream nodes
+Send to TextureCraft
+Sent to TextureCraft: find it on the shelf under My smart materials
+Set function...
+Shortcuts
+Shortcuts list...
+Show at startup
+Show in the 2D view
+Show node thumbnails
+Showing
+Side
+Sine
+Size
+Specific parameters
+Sphere
+Square root
+Start export
+Stone tiles
+Studio
+Subtraction
+Sunset
+SVG
+Swizzle
+Tangent
+Templates
+Text
+Texture generators
+Textures
+The instanced graph is missing
+This graph exposes no inputs
+This graph has no outputs
+This package
+threads
+Tile 3x3
+Tiling
+Tiling (H and V)
+To Float
+To Integer
+Tools
+Top
+Torus
+Transforms
+Turn the environment
+Unbind
+Undo
+Undo (Ctrl+Z)
+Use as result
+Variables
+Vector
+Vector Float2
+Vector Float3
+Vector Float4
+Version
+View in 2D view
+Violet
+Weathering
+Welcome to MaterialCraft
+Wicker weave
+Windows
+Wood planks
+Woven fabric
+Zoom the graph and the views
+{format} export isn't available yet

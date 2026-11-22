@@ -1,0 +1,37 @@
+# --- editor / OS ---
+.DS_Store
+Thumbs.db
+*~
+
+# --- DevEco / IDE caches ---
+.idea/
+.hvigor/
+
+# --- HarmonyOS build tooling (bootstrapped by hvigorw; not committed) ---
+hvigor/
+hvigor-ohos-plugin/
+
+# --- JS / OHOS dependency caches ---
+**/node_modules/
+oh_modules/
+**/oh_modules/
+
+# --- Rust build output (any nested target/ dir) ---
+target/
+**/target/
+**/target-*/
+
+# --- HarmonyOS build artifacts & caches ---
+entry/build/
+entry/.cxx/
+entry/.preview/
+**/*.hap
+
+# --- local signing material (never commit) ---
+build-profile.local.json5
+signing/
+*.p12
+
+# --- crash dumps / logs ---
+*.dmp
+hmlogs/
