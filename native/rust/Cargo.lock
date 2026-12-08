@@ -802,7 +802,6 @@ dependencies = [
  "type-map",
  "web-time",
  "wgpu",
- "winit",
 ]
 
 [[package]]
@@ -1938,6 +1937,7 @@ dependencies = [
 name = "materialcraft-hmos"
 version = "0.4.1"
 dependencies = [
+ "craft-dialogs",
  "egui",
  "egui-wgpu",
  "log",
@@ -1999,6 +1999,7 @@ dependencies = [
  "log",
  "materialcraft-engine",
  "materialcraft-render",
+ "raw-window-handle",
  "rfd",
  "serde",
  "serde_json",

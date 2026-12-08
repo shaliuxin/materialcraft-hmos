@@ -27,6 +27,9 @@ zip = { workspace = true }
 sys-locale = "0.3"
 craft-update = { workspace = true }
 craft-dialogs = { workspace = true }
+# Named here so `drive_platform_file_dialogs` can express the `show_pending` window bound
+# (same 0.6.x craft-dialogs already pulls in; adds nothing new to the lock).
+raw-window-handle = "0.6"
 craft-quit = { workspace = true, features = ["egui"] }
 craft-window = { workspace = true, features = ["egui"] }
 # Floating panels open as OS windows.

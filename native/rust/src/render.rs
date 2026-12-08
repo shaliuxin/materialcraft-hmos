@@ -69,6 +69,61 @@ fn declare_color(window: usize, p3: bool) -> Result<(), String> {
     Ok(())
 }
 
+/// Resolve the queued native file dialogs through the host's document picker, because rfd has no
+/// OHOS backend. This covers everything that goes through `craft_dialogs` — the egui File menu's
+/// Open/Save/Save as/Import bitmap/vector, the Explorer's save/import, the export window's
+/// destination and the 2D view's image save. Blocks this worker thread on the platform picker; the
+/// answer is applied exactly the way the eframe path applies it.
+///
+/// A Save answers with a sandbox path the engine writes to; we then emit `file.saved` so the host
+/// copies that file to the user's chosen URI — the same mechanism the toolbar's save already uses.
+/// Open/Import answer with a sandbox path the host pre-copied the picked file into, so the engine
+/// just reads it.
+fn drive_file_dialogs(app: &mut App, window: &Window) {
+    // The override closure is stored in the app past this call (until the next frame replaces it),
+    // so it must capture owned state, not a borrow of a local. An Arc lets us read back the save's
+    // sandbox path after the engine has written to it.
+    let saved: Arc<std::sync::Mutex<Option<String>>> = Arc::new(std::sync::Mutex::new(None));
+    let saved_in = saved.clone();
+    let answer = move |request: &craft_dialogs::Request| -> craft_dialogs::Answer {
+        match request {
+            craft_dialogs::Request::File(dialog) => {
+                let kind = match dialog.kind {
+                    craft_dialogs::Kind::Open { .. } => "open",
+                    craft_dialogs::Kind::Folder => "folder",
+                    craft_dialogs::Kind::Save => "save",
+                };
+                let payload =
+                    serde_json::json!({ "kind": kind, "fileName": dialog.file_name, "title": dialog.title }).to_string();
+                match crate::bridge::request("mcfile.pick", &payload, &[]) {
+                    Ok((path, _)) if !path.trim().is_empty() => {
+                        if kind == "save" {
+                            let mut guard = saved_in.lock().unwrap_or_else(|p| p.into_inner());
+                            *guard = Some(path.clone());
+                        }
+                        craft_dialogs::Answer::Paths(vec![std::path::PathBuf::from(path)])
+                    }
+                    Ok(_) => craft_dialogs::Answer::Cancelled,
+                    Err(why) => {
+                        log::info!("MaterialCraft file dialog unavailable: {why}");
+                        craft_dialogs::Answer::Unavailable(why)
+                    }
+                }
+            }
+            craft_dialogs::Request::Message(_) => {
+                craft_dialogs::Answer::Unavailable("message dialogs are not available on this device".into())
+            }
+        }
+    };
+    app.drive_platform_file_dialogs(Some(window), answer);
+    if let Ok(mut guard) = saved.lock() {
+        if let Some(path) = guard.take() {
+            log::info!("MaterialCraft file save -> {path} (notifying host to copy)");
+            crate::bridge::notify(0, "file.saved", &path, &[]);
+        }
+    }
+}
+
 pub struct GpuRender {
     window: Option<Arc<Window>>,
     surface: Option<wgpu::Surface<'static>>,
@@ -430,6 +485,13 @@ impl GpuRender {
             }
         });
         self.cjk_done = cjk_applied;
+
+        // Resolve any native file dialog the user opened this frame (File menu Open/Save/Import,
+        // Explorer save, export destination, ...). Runs after the frame so the last frame stays on
+        // screen while the host's picker is up; the answer is applied synchronously here.
+        if let (Some(app), Some(win)) = (app.as_mut(), self.window.as_ref()) {
+            drive_file_dialogs(app, win.as_ref());
+        }
 
         // Close-confirmation outcome. egui reports the app's viewport commands per frame:
         //  - `Close`     -> the app confirmed exit (no unsaved work, or the user chose Discard);

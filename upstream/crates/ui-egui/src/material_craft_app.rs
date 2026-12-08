@@ -429,6 +429,21 @@ impl MaterialCraftApp {
         }
     }
 
+    /// HarmonyOS (and any non-eframe host) drives the queued native file dialogs through a
+    /// platform-provided override, because rfd has no OHOS backend here. `answer_with` is called
+    /// synchronously for each queued request (it may block on a system picker); every answer is
+    /// then applied exactly the way the eframe path applies them, via `native_dialogs::poll`.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn drive_platform_file_dialogs<W, F>(&mut self, parent: Option<&W>, answer_with: F)
+    where
+        W: raw_window_handle::HasWindowHandle + raw_window_handle::HasDisplayHandle,
+        F: FnMut(&craft_dialogs::Request) -> craft_dialogs::Answer + 'static,
+    {
+        self.dialogs.set_override(Some(Box::new(answer_with)));
+        self.dialogs.show_pending(parent);
+        crate::native_dialogs::poll(self);
+    }
+
     /// Hand what Copy or Cut put on the clipboard to the system clipboard
     fn publish_clipboard(&mut self, ctx: &egui::Context) {
         if let Some(text) = self.system_clipboard.take() {

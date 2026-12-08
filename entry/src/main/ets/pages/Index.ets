@@ -21,6 +21,10 @@ class NativeConfig {
 
 class NativeMessage { kind: string = ''; text: string = ''; }
 
+// A native file-dialog request (File menu Open/Save/Import, export destination, ...) as the
+// engine describes it to the host, so the host can pick the right picker for the kind.
+class McDialog { kind: string = ''; fileName: string = ''; title: string = ''; }
+
 @Entry
 @Component
 struct Index {
@@ -87,7 +91,7 @@ struct Index {
   //  - `close`      : the app confirmed exit -> terminate the ability
   //  - `file.saved` : a save finished in the sandbox -> copy it to the user's chosen location
   private receive(id: number, message: string, data: ArrayBuffer): void {
-    void id; void data;
+    void data;
     try {
       const request = JSON.parse(message) as NativeMessage;
       console.info(`MaterialCraft native ${request.kind}: ${request.text}`);
@@ -97,10 +101,97 @@ struct Index {
         this.terminateApp();
       } else if (request.kind === 'file.saved') {
         this.finishSaveCopy(request.text);
+      } else if (request.kind === 'mcfile.pick') {
+        this.pickFile(id, request.text);
+      } else if (id > 0) {
+        // Every request (id > 0) must get a reply, or the Rust worker blocks forever waiting for
+        // one. Unknown ones reply "not supported" instead of being silently dropped.
+        native.reply(id, false, 'unsupported', new ArrayBuffer(0));
       }
     } catch (e) {
       console.warn(`MaterialCraft message parse failed: ${e}`);
     }
+  }
+
+  // Handle a native file-dialog request (from the egui File menu / Explorer / export window) by
+  // showing the matching system picker, then replying with a sandbox path the engine can read
+  // (open/import) or write (save). For saves we remember the user's target URI so the `file.saved`
+  // signal later copies the engine's sandbox output into the user's location.
+  private pickFile(id: number, payloadJson: string): void {
+    const ctx = this.getAbilityCtx();
+    if (!ctx) {
+      native.reply(id, false, 'no ability context', new ArrayBuffer(0));
+      return;
+    }
+    let kind = 'open';
+    let fileName = '';
+    try {
+      const dialog = JSON.parse(payloadJson) as McDialog;
+      if (dialog && dialog.kind) {
+        kind = dialog.kind;
+      }
+      if (dialog && dialog.fileName) {
+        fileName = dialog.fileName;
+      }
+    } catch (e) {
+      console.warn(`MaterialCraft mcfile.pick parse failed: ${e}`);
+    }
+    const vp = new picker.DocumentViewPicker();
+    if (kind === 'save') {
+      const options: picker.DocumentSaveOptions = { newFileNames: [fileName || 'materialcraft.sbs'] };
+      vp.save(options).then((uris: Array<string>): void => {
+        if (!uris || uris.length === 0) {
+          native.reply(id, false, 'cancelled', new ArrayBuffer(0));
+          return;
+        }
+        this.pendingSaveTarget = uris[0];
+        const sandbox = `${ctx.filesDir}/mc_export.${this.extOf(fileName)}`;
+        native.reply(id, true, sandbox, new ArrayBuffer(0));
+        console.info(`MaterialCraft menu save target ${uris[0]} -> sandbox ${sandbox}`);
+      }).catch((e: Error): void => {
+        native.reply(id, false, 'cancelled', new ArrayBuffer(0));
+      });
+    } else if (kind === 'folder') {
+      // This DocumentViewPicker API set has no dedicated folder picker, so hand the engine a
+      // writable sandbox folder so folder-based exports can still run (retrieval is best-effort).
+      const folder = `${ctx.filesDir}/mc_export_dir`;
+      native.reply(id, true, folder, new ArrayBuffer(0));
+      console.info(`MaterialCraft menu folder -> sandbox ${folder}`);
+    } else {
+      const options: picker.DocumentSelectOptions = { maxSelectNumber: 1 };
+      vp.select(options).then((uris: Array<string>): void => {
+        if (!uris || uris.length === 0) {
+          native.reply(id, false, 'cancelled', new ArrayBuffer(0));
+          return;
+        }
+        try {
+          const sandbox = `${ctx.filesDir}/mc_import.${this.extOf(fileName)}`;
+          this.copyFileTo(uris[0], sandbox);
+          native.reply(id, true, sandbox, new ArrayBuffer(0));
+          console.info(`MaterialCraft menu open ${uris[0]} -> sandbox ${sandbox}`);
+        } catch (e) {
+          console.error(`MaterialCraft menu open copy failed: ${e}`);
+          native.reply(id, false, 'copy failed', new ArrayBuffer(0));
+        }
+      }).catch((e: Error): void => {
+        native.reply(id, false, 'cancelled', new ArrayBuffer(0));
+      });
+    }
+  }
+
+  // The extension of a suggested file name (for the sandbox temp file name), defaulting to `.sbs`
+  // so a package save keeps its `.sbs`/`.mcraft` type; bitmap/vector imports are content-sniffed so
+  // the temp extension is harmless there.
+  private extOf(fileName: string): string {
+    if (!fileName) {
+      return 'sbs';
+    }
+    const idx = fileName.lastIndexOf('.');
+    if (idx < 0 || idx === fileName.length - 1) {
+      return 'sbs';
+    }
+    const ext = fileName.substring(idx + 1);
+    return ext.length > 0 ? ext : 'sbs';
   }
 
   // ---- 关窗确认（close confirmation）----
