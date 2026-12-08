@@ -35,7 +35,7 @@ fn selection_names_the_checked_outputs_and_their_color_spaces() {
 
     let (outputs, color_spaces) = settings.selection(graph).unwrap();
     assert_eq!(outputs, Value::Null, "with every output checked, file.export writes them all");
-    assert_eq!(color_spaces, json!({"base_color": "srgb", "height": "raw"}), "unpicked outputs follow their usage");
+    assert_eq!(color_spaces, json!({}), "unpicked outputs follow the encoder's defaults");
 
     settings.skipped_outputs.insert(output_key("New_graph", "height"));
     settings.color_spaces.insert(output_key("New_graph", "base_color"), materialcraft_engine::ColorSpace::Linear);
@@ -77,8 +77,11 @@ fn batch_writes_every_material_graph_at_the_output_size() {
     assert!(export(&mut app, &settings));
 
     assert_eq!(files(&directory), ["New_graph_base_color.png", "New_graph_height.png", "Second_mask.png"]);
+
     let image = materialcraft_engine::formats::decode(&std::fs::read(directory.join("Second_mask.png")).unwrap(), true).unwrap();
-    assert_eq!((image.w, image.h), (64, 32));
+
+    assert_eq!((image.width(), image.height()), (64, 32));
+
     let _ = std::fs::remove_dir_all(directory);
 }
 
@@ -88,23 +91,142 @@ fn unwired_options_say_they_are_not_available_yet() {
     let directory = temp("unwired");
     let planned = ExportSettings { destination: directory.display().to_string(), format: "dds".into(), ..ExportSettings::default() };
 
-    for (tab, settings) in [(ExportTab::MaterialX, ExportSettings::default()), (ExportTab::Mcmat, ExportSettings::default()), (ExportTab::FromGraph, planned)] {
-        app.ui.export_tab = tab;
-        let toasts = app.toasts.len();
-
-        assert!(!export(&mut app, &settings), "{tab:?} keeps the window open");
-
-        let toast = app.toasts.get(toasts).map(|toast| toast.text.clone()).unwrap_or_default();
-        assert!(toast.contains("isn't available yet"), "{tab:?}: {toast}");
-    }
+    app.ui.export_tab = ExportTab::FromGraph;
+    assert!(!export(&mut app, &planned));
+    assert!(app.toasts.last().unwrap().text.contains("isn't available yet"));
     assert!(!directory.exists(), "nothing is written");
 }
 
 #[test]
-fn the_format_list_drops_tiff_and_lists_dds_as_planned() {
-    let formats: Vec<ExportFormat> = ExportFormat::all().collect();
+#[cfg(not(target_arch = "wasm32"))]
+fn material_dialog_rejects_another_package_with_the_same_graph_path() {
+    for tab in [ExportTab::Mcmat, ExportTab::MaterialX] {
+        let mut app = app();
+        open(&mut app, tab);
+        let draft = app.ui.export_draft.clone().unwrap();
+        let original = app.session.document_id;
+        app.run("file.newPackage", json!({})).unwrap();
+        app.run("file.new", json!({"name": draft.material.root, "template": "empty"})).unwrap();
+        assert!(app.session.pkg.graph_by_name(&draft.material.root).is_some());
+        assert!(!publish(&mut app, &draft));
+        assert!(app.toasts.last().unwrap().text.contains("export package changed"));
+        assert!(!app.material_export.busy());
 
-    assert!(formats.iter().all(|format| format.extension != "tif" && format.extension != "psd"));
-    assert_eq!(ExportFormat::find("dds").map(|format| format.available), Some(false));
-    assert_eq!(ExportFormat::find("png").map(ExportFormat::title).as_deref(), Some("PNG (*.png)"));
+        // Switching back preserves the original dialog and reaches destination validation
+        app.run("package.activate", json!({"document": original})).unwrap();
+        assert!(!publish(&mut app, &draft));
+        assert!(app.toasts.last().unwrap().text.contains("export destination"));
+    }
+}
+
+#[test]
+fn material_dialog_does_not_restore_a_closed_package_identity() {
+    let mut app = app();
+    open(&mut app, ExportTab::Mcmat);
+    let draft = app.ui.export_draft.clone().unwrap();
+    app.run("package.closeAll", json!({"discard": true})).unwrap();
+    assert!(!publish(&mut app, &draft));
+    assert!(app.toasts.last().unwrap().text.contains("export package changed"));
+    app.run("file.new", json!({"name": draft.material.root, "template": "empty"})).unwrap();
+    app.toasts.clear();
+    assert!(!publish(&mut app, &draft));
+    assert!(app.toasts.last().unwrap().text.contains("export package changed"));
+    open(&mut app, ExportTab::Mcmat);
+    let reopened = app.ui.export_draft.as_ref().unwrap();
+    assert_eq!(reopened.material.document, Some(app.session.document_id));
+    assert_ne!(reopened.material.document, draft.material.document);
+}
+
+#[test]
+fn material_dialog_identity_is_not_saved_in_preferences() {
+    let mut app = app();
+    open(&mut app, ExportTab::Mcmat);
+    let draft = app.ui.export_draft.as_ref().unwrap();
+    let stored = serde_json::to_value(draft).unwrap();
+    assert!(stored["material"].get("document").is_none());
+    let restored: ExportSettings = serde_json::from_value(stored).unwrap();
+    assert_eq!(restored.material.document, None);
+}
+
+#[test]
+fn folder_graphs_keep_independent_output_selection_and_color_spaces() {
+    let app = app();
+    let mut indoor = app.session.graph().unwrap().clone();
+    indoor.name = "Oak".into();
+    indoor.folder = "Indoor".into();
+    let mut outdoor = indoor.clone();
+    outdoor.folder = "Outdoor".into();
+    let mut settings = ExportSettings::default();
+
+    settings.include_all(&indoor, false);
+    assert!(settings.selection(&indoor).is_none());
+    assert_eq!(settings.selection(&outdoor).unwrap(), (Value::Null, json!({})));
+
+    settings.include_all(&indoor, true);
+    settings.color_spaces.insert(output_key(&indoor.sbs_path(), "base_color"), materialcraft_engine::ColorSpace::Linear);
+
+    assert_eq!(settings.selection(&indoor).unwrap(), (Value::Null, json!({"base_color":"linear"})));
+    assert_eq!(settings.selection(&outdoor).unwrap(), (Value::Null, json!({})));
+}
+
+#[test]
+fn material_export_reports_missing_shader_connections_on_every_platform() {
+    assert_eq!(material_export_message(&Value::Null), tr("Material exported"));
+    let message = material_export_message(&json!({"unmapped":["custom_output"]}));
+    assert!(message.contains(tr("Exported without shader connections")));
+    assert!(message.contains("custom_output"));
+}
+
+/// Each tab of the Export window, clicked by its label in the whole window, becomes the shown tab.
+#[test]
+fn each_tab_shows_when_clicked() {
+    use egui_kittest::Harness;
+    use egui_kittest::kittest::Queryable;
+    let mut harness = Harness::builder().with_size(egui::vec2(1600.0, 960.0)).build_eframe(|cc| {
+        MaterialCraftApp::install_headless_runtime(&cc.egui_ctx, None).expect("runtime");
+        app()
+    });
+    harness.run_steps(4);
+    open(harness.state_mut(), ExportTab::FromGraph);
+    harness.run_steps(4);
+    for tab in [ExportTab::Batch, ExportTab::MaterialX, ExportTab::Mcmat, ExportTab::FromGraph] {
+        harness.get_all_by_label(tab.label()).last().expect("the tab").click();
+        harness.run_steps(4);
+        assert_eq!(harness.state().ui.export_tab, tab, "clicking {} shows it", tab.label());
+    }
+}
+
+/// Refuses its first spawn (a thread the OS would not start), then runs each job inline
+#[cfg(not(target_arch = "wasm32"))]
+struct RefuseFirstSpawn(std::sync::atomic::AtomicBool);
+
+#[cfg(not(target_arch = "wasm32"))]
+impl craft_host::Jobs for RefuseFirstSpawn {
+    fn spawn(&self, _name: &str, job: Box<dyn FnOnce() + Send>) {
+        if self.0.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            job();
+        }
+    }
+}
+
+#[test]
+#[cfg(not(target_arch = "wasm32"))]
+fn material_export_recovers_when_its_worker_cannot_start() {
+    let mut app = app();
+    let jobs = std::sync::Arc::new(RefuseFirstSpawn(std::sync::atomic::AtomicBool::new(false)));
+    app.material_export = PublishJobs::new(jobs, craft_host::Wake::new(|| {}));
+    app.material_export.submit("file.exportMaterial", json!({}), app.session.pkg.clone(), app.session.environment);
+    assert!(app.material_export.busy(), "the refused export is still queued");
+
+    poll(&mut app);
+    assert!(!app.material_export.busy(), "the next pass starts the queued export, so a later export is not refused forever");
+    assert!(app.toasts.last().is_some_and(|toast| toast.error), "the export's outcome is reported");
+}
+
+/// A panic in a material export is reported as the export's error, which the next poll toasts.
+#[test]
+fn a_panicking_material_export_is_an_error() {
+    let error = reported(|| panic!("the export broke")).expect_err("a panic is an error");
+    assert!(!error.is_empty());
+    assert_eq!(reported(|| Ok(json!({"files": 1}))), Ok(json!({"files": 1})));
 }

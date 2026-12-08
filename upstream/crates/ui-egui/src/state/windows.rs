@@ -10,9 +10,7 @@ pub struct Windows {
     pub preferences: bool,
     pub shortcuts: bool,
     pub home: bool,
-    #[cfg(any(test, target_arch = "wasm32"))]
+    pub plugin_manager: bool,
     #[serde(skip)]
     pub package_save: Option<crate::web_files::PackageSave>,
-    #[serde(skip_deserializing)]
-    pub unsaved: Option<crate::unsaved::Guarded>,
 }

@@ -33,8 +33,9 @@ jobs:
       dry-run: ${{ github.event_name == 'schedule' }}
       app-name: materialcraft
       app-title: "MaterialCraft"
-      craft-fonts-ref: 3d9ab3a132ed0eff457e424226a435a901da30d3
+      craft-fonts-ref: c1db6d1a8ed772191241c3d185e2104be84d8691
       web-craft-fonts: true
+      trunk-version: "0.22.2" # release WASM compression and generated browser loader
       version: ${{ inputs.version }}
     secrets:
       APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
@@ -52,3 +53,4 @@ jobs:
       AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
       AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
       LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+      ARTCRAFT_SERVICES_DISPATCH_TOKEN: ${{ secrets.ARTCRAFT_SERVICES_DISPATCH_TOKEN }}

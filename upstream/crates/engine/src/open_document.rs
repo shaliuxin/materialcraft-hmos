@@ -6,6 +6,7 @@ pub struct OpenDocument {
     pub id: u64,
     pub pkg: Package,
     pub path: Option<String>,
+    recovery_origin: Option<String>,
     pub graph: usize,
     pub modified: bool,
     selection: Vec<NodeId>,
@@ -61,6 +62,13 @@ impl OpenDocument {
         Ok(result)
     }
 
+    /// Rolls back the gesture still open on this document; false when none is.
+    pub(crate) fn cancel_edit(&mut self) -> bool {
+        let Some(snapshot) = self.history.cancel() else { return false };
+        self.restore(snapshot);
+        true
+    }
+
     pub(crate) fn undo(&mut self, limit: usize) -> Option<String> {
         if !self.history.can_undo() {
             return None;
@@ -83,19 +91,21 @@ impl OpenDocument {
         Some(label)
     }
 
-    pub(crate) fn new(id: u64, pkg: Package, path: Option<String>) -> Self {
+    /// A document that was just opened, with the 3D view a new document starts from
+    pub(crate) fn new(id: u64, pkg: Package, path: Option<String>, view3d: View3d, show_outputs: bool) -> Self {
         Self {
             id,
-            material_preview: MaterialPreview::for_graph(&pkg, 0),
+            material_preview: if show_outputs { MaterialPreview::for_graph(&pkg, 0) } else { MaterialPreview::default() },
             pkg,
             path,
+            recovery_origin: None,
             graph: 0,
             modified: false,
             selection: Vec::new(),
             annotation_selection: None,
             annotation_target: Default::default(),
             view2d: View2d::default(),
-            view3d: View3d::default(),
+            view3d,
             load_warnings: Vec::new(),
             clipboard: None,
             embedded_clipboard: None,
@@ -114,6 +124,7 @@ impl OpenDocument {
         exchange!(
             pkg,
             path,
+            recovery_origin,
             graph,
             modified,
             selection,
@@ -127,11 +138,15 @@ impl OpenDocument {
             embedded_clipboard,
             history
         );
+
         // A worker from the previous document must never publish into this one
         session.cook_epoch = session.cook_epoch.wrapping_add(1);
         session.clear_preview_results();
         session.cooked = Default::default();
         session.clear_decoded();
         session.dirty = true;
+        // The library entries resolve against the active package's dependencies
+        session.library_installed();
+        session.document_switched();
     }
 }

@@ -69,58 +69,49 @@ fn declare_color(window: usize, p3: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// Resolve the queued native file dialogs through the host's document picker, because rfd has no
-/// OHOS backend. This covers everything that goes through `craft_dialogs` — the egui File menu's
-/// Open/Save/Save as/Import bitmap/vector, the Explorer's save/import, the export window's
-/// destination and the 2D view's image save. Blocks this worker thread on the platform picker; the
-/// answer is applied exactly the way the eframe path applies it.
+/// Resolve the file picks the Host's file service has queued through the host's document picker,
+/// because rfd has no OHOS backend. This covers everything that goes through the file service —
+/// the egui File menu's Open/Save/Save as/Import bitmap/vector, the Explorer's save/import, the
+/// export window's destination and the 2D view's image save. Blocks this worker thread on the
+/// platform picker; the answer is applied exactly the way the eframe path applies it.
 ///
 /// A Save answers with a sandbox path the engine writes to; we then emit `file.saved` so the host
 /// copies that file to the user's chosen URI — the same mechanism the toolbar's save already uses.
 /// Open/Import answer with a sandbox path the host pre-copied the picked file into, so the engine
 /// just reads it.
 fn drive_file_dialogs(app: &mut App, window: &Window) {
-    // The override closure is stored in the app past this call (until the next frame replaces it),
-    // so it must capture owned state, not a borrow of a local. An Arc lets us read back the save's
-    // sandbox path after the engine has written to it.
-    let saved: Arc<std::sync::Mutex<Option<String>>> = Arc::new(std::sync::Mutex::new(None));
-    let saved_in = saved.clone();
-    let answer = move |request: &craft_dialogs::Request| -> craft_dialogs::Answer {
-        match request {
-            craft_dialogs::Request::File(dialog) => {
-                let kind = match dialog.kind {
-                    craft_dialogs::Kind::Open { .. } => "open",
-                    craft_dialogs::Kind::Folder => "folder",
-                    craft_dialogs::Kind::Save => "save",
-                };
-                let payload =
-                    serde_json::json!({ "kind": kind, "fileName": dialog.file_name, "title": dialog.title }).to_string();
-                match crate::bridge::request("mcfile.pick", &payload, &[]) {
-                    Ok((path, _)) if !path.trim().is_empty() => {
-                        if kind == "save" {
-                            let mut guard = saved_in.lock().unwrap_or_else(|p| p.into_inner());
-                            *guard = Some(path.clone());
-                        }
-                        craft_dialogs::Answer::Paths(vec![std::path::PathBuf::from(path)])
+    // The answer closure runs synchronously inside `drive_platform_file_dialogs` (it is not stored
+    // in the app), so it may borrow this local. `saved` keeps the Save pick's sandbox path so the
+    // host is told to copy it after the engine has written to it.
+    let mut saved: Option<String> = None;
+    {
+        let saved_out = &mut saved;
+        let answer = move |request: &craft_host::PickRequest| -> craft_host::Picked {
+            let kind = match request.kind {
+                craft_host::PickKind::Open | craft_host::PickKind::OpenMany => "open",
+                craft_host::PickKind::Folder => "folder",
+                craft_host::PickKind::Save => "save",
+            };
+            let payload = serde_json::json!({ "kind": kind, "fileName": request.file_name, "title": request.title }).to_string();
+            match crate::bridge::request("mcfile.pick", &payload, &[]) {
+                Ok((path, _)) if !path.trim().is_empty() => {
+                    if kind == "save" {
+                        *saved_out = Some(path.clone());
                     }
-                    Ok(_) => craft_dialogs::Answer::Cancelled,
-                    Err(why) => {
-                        log::info!("MaterialCraft file dialog unavailable: {why}");
-                        craft_dialogs::Answer::Unavailable(why)
-                    }
+                    craft_host::Picked::Paths(vec![std::path::PathBuf::from(path)])
+                }
+                Ok(_) => craft_host::Picked::Cancelled,
+                Err(why) => {
+                    log::info!("MaterialCraft file dialog unavailable: {why}");
+                    craft_host::Picked::Unavailable(why)
                 }
             }
-            craft_dialogs::Request::Message(_) => {
-                craft_dialogs::Answer::Unavailable("message dialogs are not available on this device".into())
-            }
-        }
-    };
-    app.drive_platform_file_dialogs(Some(window), answer);
-    if let Ok(mut guard) = saved.lock() {
-        if let Some(path) = guard.take() {
-            log::info!("MaterialCraft file save -> {path} (notifying host to copy)");
-            crate::bridge::notify(0, "file.saved", &path, &[]);
-        }
+        };
+        app.drive_platform_file_dialogs(Some(window), answer);
+    }
+    if let Some(path) = saved.take() {
+        log::info!("MaterialCraft file save -> {path} (notifying host to copy)");
+        crate::bridge::notify(0, "file.saved", &path, &[]);
     }
 }
 
@@ -385,6 +376,15 @@ impl GpuRender {
         scale: f32,
         now_secs: f64,
     ) -> bool {
+        // Diagnosis (0.5.0 on-device input regression): frame counter + stage markers so hilog
+        // shows whether frames advance and where input events land. Throttled to frames 1-3 and
+        // every 60th frame; input-bearing frames always log.
+        static FRAME: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let frame_n = FRAME.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+        let verbose = frame_n <= 3 || frame_n % 60 == 0;
+        if verbose {
+            log::info!("MaterialCraft frame {frame_n}: entry");
+        }
         let (device, queue) = match (self.device.as_ref(), self.queue.as_ref(), self.config.as_ref()) {
             (Some(d), Some(q), Some(_)) => (d, q),
             _ => return false,
@@ -430,6 +430,31 @@ impl GpuRender {
         ));
         raw_input.events = events;
         raw_input.time = Some(now_secs);
+        if verbose || !raw_input.events.is_empty() {
+            log::info!(
+                "MaterialCraft frame {frame_n}: events={} queued_left={}",
+                raw_input.events.len(),
+                self.pending_events.len()
+            );
+            // Diagnosis: dump the exact egui event sequence of this frame (kinds + positions).
+            for ev in &raw_input.events {
+                match ev {
+                    egui::Event::PointerMoved(p) => {
+                        log::info!("MaterialCraft ev: PointerMoved ({:.1},{:.1})", p.x, p.y);
+                    }
+                    egui::Event::PointerButton { pos, button, pressed, .. } => {
+                        log::info!(
+                            "MaterialCraft ev: PointerButton {:?} ({:.1},{:.1}) pressed={pressed}",
+                            button,
+                            pos.x,
+                            pos.y
+                        );
+                    }
+                    egui::Event::PointerGone => log::info!("MaterialCraft ev: PointerGone"),
+                    other => log::info!("MaterialCraft ev: {other:?}"),
+                }
+            }
+        }
 
         // Inject a one-shot close request from the host (window close button / back). The app's
         // `unsaved::handle_close` reads `viewport().close_requested()` on this frame, so this is
@@ -451,6 +476,11 @@ impl GpuRender {
                 materialcraft_engine::new_session(),
                 ui,
             ));
+            // The headless app's Host answers every file pick Cancelled by default; install the
+            // platform file service so the picker driven in `drive_file_dialogs` can answer.
+            if let Some(app) = app.as_mut() {
+                app.install_platform_file_service();
+            }
         }
         // Drain host commands (file open/save, ...) and run them inside the egui frame so the app
         // can reconcile the resulting session change before it steps and draws.
@@ -460,6 +490,19 @@ impl GpuRender {
         // local flag keeps it a read-from-disk-at-most-once without borrowing self in the closure.
         let mut cjk_applied = self.cjk_done;
         let full_output = self.egui_ctx.run_ui(raw_input, |ui| {
+            // TEMP PROBE (touch-regression diagnosis): unthrottled view of what egui itself
+            // ingested from RawInput on any frame that carried events. Remove after diagnosis.
+            ui.ctx().input(|i| {
+                if !i.events.is_empty() {
+                    log::info!(
+                        "MC probe in-ui events={} latest_pos={:?} any_down={} interact={:?}",
+                        i.events.len(),
+                        i.pointer.latest_pos(),
+                        i.pointer.any_down(),
+                        i.pointer.interact_pos()
+                    );
+                }
+            });
             if let Some(app) = app.as_mut() {
                 for (id, params_json) in &commands {
                     let params: serde_json::Value = serde_json::from_str(params_json)
@@ -485,12 +528,18 @@ impl GpuRender {
             }
         });
         self.cjk_done = cjk_applied;
+        if verbose {
+            log::info!("MaterialCraft frame {frame_n}: ui done");
+        }
 
         // Resolve any native file dialog the user opened this frame (File menu Open/Save/Import,
         // Explorer save, export destination, ...). Runs after the frame so the last frame stays on
         // screen while the host's picker is up; the answer is applied synchronously here.
         if let (Some(app), Some(win)) = (app.as_mut(), self.window.as_ref()) {
             drive_file_dialogs(app, win.as_ref());
+        }
+        if verbose {
+            log::info!("MaterialCraft frame {frame_n}: dialogs done");
         }
 
         // Close-confirmation outcome. egui reports the app's viewport commands per frame:
@@ -608,6 +657,9 @@ impl GpuRender {
 
             queue.submit([encoder.finish()]);
             queue.present(frame);
+            if verbose {
+                log::info!("MaterialCraft frame {frame_n}: presented");
+            }
         }
 
         // Restore the renderer for the next frame.

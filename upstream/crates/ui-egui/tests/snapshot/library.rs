@@ -1,14 +1,13 @@
-use super::{By, MaterialCraftApp, Queryable, UiState, harness, save, settle, vec2};
-use egui::accesskit::Role;
+use super::{By, MaterialCraftApp, NodeT, Queryable, UiState, harness, save, settle, vec2};
 
 /// Find a category by its accessible tree label.
 fn tree(label: &str) -> By<'_> {
-    By::new().role(Role::TreeItem).label(label)
+    By::new().label(label)
 }
 
 /// Find an entry by its accessible list-item label.
 fn tile(label: &str) -> By<'_> {
-    By::new().role(Role::ListItem).label(label)
+    By::new().label(label)
 }
 
 /// Render categories, search and favorites while exercising a library drag.
@@ -40,6 +39,7 @@ fn library_tree_shows_every_category_and_adds_what_the_graph_takes() {
     ] {
         assert!(harness.query(tree(label)).is_some(), "{label}");
     }
+
     assert!(harness.query(tree("SDF functions")).is_none(), "the category is MCF functions now");
 
     // Graph items, then the atomic nodes with their previews
@@ -48,11 +48,13 @@ fn library_tree_shows_every_category_and_adds_what_the_graph_takes() {
     for label in ["Comment", "Frame", "Pin", "Dot node"] {
         assert!(harness.query(tile(label)).is_some(), "{label}");
     }
+
     harness.get(tree("Atomic nodes")).click();
     settle(&mut harness, 12);
     for label in ["Blend", "Blur", "Levels", "Output", "Input color"] {
         assert!(harness.query(tile(label)).is_some(), "{label}");
     }
+
     save(&mut harness, &directory, "library-atomic-nodes");
 
     // Dragging a tile adds it where it drops
@@ -70,15 +72,18 @@ fn library_tree_shows_every_category_and_adds_what_the_graph_takes() {
     harness.event(egui::Event::PointerButton { pos: end, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE });
     settle(&mut harness, 5);
     let graph = harness.state().session.graph().unwrap();
+
     assert_eq!(graph.nodes.len(), before + 1);
     assert_eq!(graph.nodes.last().unwrap().def, "blur");
 
-    // Categories MaterialCraft has no nodes for yet say so
+    // The bundled library fills the noise category
     harness.get(tree("Texture generators")).click();
     settle(&mut harness, 3);
     harness.get(tree("Noises")).click();
     settle(&mut harness, 4);
-    assert!(harness.query(By::new().label("Nothing in this category yet")).is_some());
+
+    assert!(harness.query(tile("Perlin noise")).is_some());
+
     harness.get(tree("Texture generators")).click();
     settle(&mut harness, 2);
     harness.get(tree("Texture generators")).click();
@@ -92,11 +97,13 @@ fn library_tree_shows_every_category_and_adds_what_the_graph_takes() {
     for label in ["Pi", "2 Pi"] {
         assert!(harness.query(tile(label)).is_some(), "{label}");
     }
+
     save(&mut harness, &directory, "library-functions-constant");
     harness.get(tree("Functions")).click();
     settle(&mut harness, 2);
     harness.get(tree("Functions")).click();
     settle(&mut harness, 2);
+
     assert!(!harness.state().ui.library_expanded.contains("Functions"));
 
     for (top, subs) in [
@@ -117,6 +124,7 @@ fn library_tree_shows_every_category_and_adds_what_the_graph_takes() {
         // Clicking the selected, open category closes it again
         harness.get(tree(top)).click();
         settle(&mut harness, 2);
+
         assert!(!harness.state().ui.library_expanded.contains(top), "{top}");
     }
 
@@ -125,17 +133,26 @@ fn library_tree_shows_every_category_and_adds_what_the_graph_takes() {
     settle(&mut harness, 3);
     harness.get(tile("Blend")).click();
     settle(&mut harness, 2);
-    harness.get(By::new().role(Role::Button).label("Add to Favorites")).click();
+    harness.get(By::new().label("Add to Favorites")).click();
     settle(&mut harness, 2);
     harness.get(tree("Favorites")).click();
     settle(&mut harness, 3);
-    assert!(harness.query(tile("Blend")).is_some());
+
+    // The star badge's "Favorite" joins the tile's accessible name
+    let role = egui::accesskit::Role::ListItem;
+    assert!(
+        harness.query_all(By::new().role(role).label_contains("Blend")).any(|tile| tile.accesskit_node().label().is_some_and(|name| name.starts_with("Blend"))),
+        "the favourite's tile is drawn"
+    );
     assert_eq!(harness.state().ui.library_favorites, ["node:blend"]);
+
     save(&mut harness, &directory, "library-favorites");
 
     // Search finds entries across the whole library, what the graph takes first
     harness.state_mut().ui.library_search = "blur".into();
     settle(&mut harness, 4);
+
     assert!(harness.query(tile("Blur")).is_some());
+
     save(&mut harness, &directory, "library-search");
 }

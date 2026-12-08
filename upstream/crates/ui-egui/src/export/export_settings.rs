@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::MaterialExportSettings;
 
 /// The Export window's tabs
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ExportTab {
     /// The open graph's outputs as image files
@@ -14,9 +14,9 @@ pub enum ExportTab {
     FromGraph,
     /// The outputs of several graphs as image files
     Batch,
-    /// A MaterialX document with its textures in a folder (#190)
+    /// A MaterialX document with its textures in a folder
     MaterialX,
-    /// The same files as MaterialX in one .mcmat archive (#190)
+    /// A published procedural graph with its source dependencies
     Mcmat,
 }
 

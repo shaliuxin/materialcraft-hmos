@@ -141,9 +141,20 @@ impl<T: 'static> EventLoopWindowTarget<T> {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct EventLoopProxy<T: 'static = ()> {
     _marker: std::marker::PhantomData<fn() -> T>,
+}
+/// Real winit implements `Clone` for `EventLoopProxy<T>` unconditionally (it only holds a
+/// sender, never a `T`). A `#[derive(Clone)]` here would add a spurious `T: Clone` bound and
+/// break eframe 0.37 (rev 079906a4), which clones `EventLoopProxy<UserEvent>` where
+/// `UserEvent` is not `Clone` (egui.git wgpu_integration.rs:464).
+impl<T: 'static> Clone for EventLoopProxy<T> {
+    fn clone(&self) -> Self {
+        Self {
+            _marker: std::marker::PhantomData,
+        }
+    }
 }
 impl<T: 'static> EventLoopProxy<T> {
     fn stub() -> Self {
