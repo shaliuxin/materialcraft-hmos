@@ -332,7 +332,12 @@ struct Index {
     try {
       // insertText=已确认上屏文本；setPreviewText=拼音组合态；finishTextPreview=组合结束；
       // deleteLeft=退格（组合态内由键盘自行处理）；sendFunctionKey=回车。
-      controller.on('insertText', (text: string): void => { this.sendIme('commit', text); });
+      // commit=已确认上屏，语义即组合结束；在此复位组合标志，防止系统不触发
+      // finishTextPreview 时 imeInComposition 卡死 true、吞掉所有退格事件。
+      controller.on('insertText', (text: string): void => {
+        this.imeInComposition = false;
+        this.sendIme('commit', text);
+      });
       controller.on('setPreviewText', (text: string, _range: inputMethod.Range): void => {
         this.imeInComposition = (text.length > 0);
         this.sendIme('preedit', text);
@@ -342,6 +347,7 @@ struct Index {
         this.sendIme('preedit', '');
       });
       controller.on('deleteLeft', (length: number): void => {
+        console.info(`MC-IME deleteLeft len=${length} comp=${this.imeInComposition}`);
         if (!this.imeInComposition) { this.sendIme('delete', String(length)); }
       });
       controller.on('sendFunctionKey', (_key: inputMethod.FunctionKey): void => { this.sendIme('enter', ''); });

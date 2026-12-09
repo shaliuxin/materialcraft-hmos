@@ -343,7 +343,14 @@ fn push_ime(state: &mut State, input: Input, events: &mut Vec<Event>) {
             }));
         }
         "delete" => {
-            for _ in 0..input.len.max(0).min(64) as u32 {
+            // ArkTS sendIme 把退格长度放在 text 字段（len 缺省为 0），优先用 len、
+            // 缺省时从 text 解析，解析失败按 1 处理。
+            let n: i64 = if input.len > 0 {
+                input.len as i64
+            } else {
+                input.text.trim().parse::<i64>().unwrap_or(1)
+            };
+            for _ in 0..n.max(0).min(64) as u32 {
                 for &pressed in &[true, false] {
                     events.push(Event::Key {
                         key: Key::Backspace,
