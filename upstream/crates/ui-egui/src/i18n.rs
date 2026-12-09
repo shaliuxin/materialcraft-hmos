@@ -12,14 +12,17 @@ include!(concat!(env!("OUT_DIR"), "/craft_i18n.rs"));
 
 /// A language the interface offers.
 pub struct Language {
-    /// BCP 47 code ("en", "ar").
+    /// BCP 47 code ("en", "ar", "zh").
     pub code: &'static str,
     /// The language's own name, for the picker.
     pub name: &'static str,
 }
 
 /// The languages the interface offers; the first is the fallback.
-pub static LANGUAGES: [Language; 2] = [Language { code: "en", name: "English" }, Language { code: "ar", name: "العربية" }];
+///
+/// Port: "zh" is offered on top of upstream's set — the 0.4.1 HarmonyOS port shipped a Chinese
+/// catalog, and 0.5.0 carries it as `locales/zh/materialcraft.tsv`.
+pub static LANGUAGES: [Language; 3] = [Language { code: "en", name: "English" }, Language { code: "ar", name: "العربية" }, Language { code: "zh", name: "中文" }];
 
 /// The embedded catalogs, offering only [`LANGUAGES`].
 static I18N: LazyLock<Arc<I18n>> = LazyLock::new(|| {
@@ -48,16 +51,30 @@ pub(crate) fn lang() -> Lang {
 pub fn offered() -> &'static [&'static Language] {
     static OFFERED: LazyLock<Vec<&'static Language>> = LazyLock::new(|| {
         let stack = crate::appearance::ui_font_stack();
-        LANGUAGES.iter().enumerate().filter(|(at, language)| *at == 0 || stack.covers_language(language.code, true)).map(|(_, language)| language).collect()
+        // Port: "zh" stays offered unconditionally. The craft font stack has no OHOS system-font
+        // provider, so `covers_language` would gate Chinese out; HarmonyOS always ships a CJK face
+        // and the port installs it into egui (`GpuRender::install_cjk`), so Chinese can always draw.
+        LANGUAGES.iter().enumerate().filter(|(at, language)| *at == 0 || language.code == "zh" || stack.covers_language(language.code, true)).map(|(_, language)| language).collect()
     });
     &OFFERED
 }
 
 /// Switch the UI language (a code the catalogs or the fonts don't offer falls back to English).
+///
+/// Port: tolerant of BCP 47 subtags, as the 0.4.1 port was — an exact `code` match wins, otherwise
+/// the first subtag is tried, so HarmonyOS locale strings like `"zh-Hans-CN"` select Chinese.
 pub fn set_language(code: &str) {
-    let shown = offered().iter().any(|language| language.code.eq_ignore_ascii_case(code));
-    let lang = I18N.from_code(code).filter(|_| shown).unwrap_or(Lang::EN);
-    *CURRENT.write().unwrap_or_else(PoisonError::into_inner) = lang;
+    let primary = code.split(['-', '_', '.', '@']).next().unwrap_or(code);
+    let shown =
+        offered().iter().any(|language| language.code.eq_ignore_ascii_case(code) || language.code.eq_ignore_ascii_case(primary));
+    let lang = I18N.from_code(code).or_else(|| I18N.from_code(primary)).filter(|_| shown).unwrap_or(Lang::EN);
+    let mut current = CURRENT.write().unwrap_or_else(PoisonError::into_inner);
+    if *current != lang {
+        // Only on change: `step` calls this every frame, and the log is how a device session
+        // confirms which language actually resolved.
+        log::info!("MaterialCraft i18n: {code:?} -> {} ({})", I18N.code(lang), if lang == Lang::EN { "fallback" } else { "catalog" });
+        *current = lang;
+    }
 }
 
 /// The current UI language.

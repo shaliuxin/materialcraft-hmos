@@ -1,0 +1,869 @@
+# Simplified Chinese (zh) interface catalog for MaterialCraft, kept in this repository until craft-i18n has a MaterialCraft catalog.
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+# Port-maintained: base table carried over from the 0.4.1 HarmonyOS port (git 4c5221e src/i18n/zh.rs);
+# keys new in 0.5.0 are clean-room translations of MaterialCraft's own interface text.
+	$pos	$pos
+	$size	$size
+	(checker)	（棋盘格）
+	.mcmat export isn't available yet (#190)	.mcmat 导出暂不可用（#190）
+	1024 px	1024 像素
+	16 bits	16 位
+	16 bits per channel	每通道 16 位
+	16 bits per channel float (HDR)	每通道 16 位浮点（HDR）
+	2048 px	2048 像素
+	256 px	256 像素
+	2D View	2D 视图
+	32 bits float	32 位浮点
+	32 bits per channel float (HDR)	每通道 32 位浮点（HDR）
+	3D View	3D 视图
+	3D pan limit (mesh radii)	3D 平移限制（网格半径）
+	3D pan speed	3D 平移速度
+	3D view state	3D 视图状态
+	512 px	512 像素
+	8 bits	8 位
+	8 bits per channel	每通道 8 位
+	9 spp	9 样本/像素
+	A folder: material.mtlx, material.json, resources/ and the optional preview.png	一个文件夹：material.mtlx、material.json、resources/ 以及可选的 preview.png
+	A graph's name is unique in its package; a taken name gets a number	图的名称在包内唯一；重名会自动加编号
+	A material export is running	正在导出材质
+	A saved default is in use	正在使用已保存的默认值
+	A small graph of atomic nodes working together	由原子节点协同工作的小型图
+	ACES sRGB (default)	ACES sRGB（默认）
+	Abbe number	阿贝数
+	About MaterialCraft	关于 MaterialCraft
+	About MaterialCraft...	关于 MaterialCraft...
+	Absolute	绝对
+	Accent color	强调色
+	Actual pixels	实际像素
+	Add	添加
+	Add Comment	添加注释
+	Add Dot node	添加 Dot 节点
+	Add Frame	添加框
+	Add Navigation pin	添加导航定位点
+	Add Output nodes with usages (base color, normal, ...) to see the material	添加带用途的 Output 节点（基础色、法线等）以查看材质
+	Add comment	添加注释
+	Add frame around selection	在选区外围添加框
+	Add frame around the selection	在选区外围添加框
+	Add navigation pin	添加导航定位点
+	Add node	添加节点
+	Add to Favorites	添加到收藏夹
+	Add to graph	添加到图
+	Align centers horizontally	水平居中对齐
+	Align centers vertically	垂直居中对齐
+	Align left	左对齐
+	Align top	顶部对齐
+	All	全部
+	All Craft apps	所有 Craft 应用
+	All Craft apps...	所有 Craft 应用...
+	All nodes	所有节点
+	All templates	所有模板
+	Alpha	Alpha
+	Alpha channel	Alpha 通道
+	Amber	琥珀色
+	Ambient Light	环境光
+	Ambient occlusion	环境光遮蔽
+	Ambient occlusion rays	环境光遮蔽光线
+	An empty function graph: a value computed from function nodes	空白函数图：由函数节点计算的值
+	An empty material graph	空白材质图
+	An open-source Crafting App by the ArtCraft team and community.	由 ArtCraft 团队与社区打造的开源创作工具。
+	And	与
+	Angle above the horizon	地平线以上角度
+	Angle around the scene	绕场景角度
+	Anisotropy	各向异性
+	Appearance	外观
+	Apply	应用
+	Arc tangent 2	反正切 2（atan2）
+	ArtCraft website...	ArtCraft 官网...
+	As JSON	以 JSON 形式
+	Assign an image with View in 3D view, or connect Output nodes with material usages	在 3D 视图中为图像指定，或连接带材质用途的输出节点
+	Atomic nodes	原子节点
+	Attributes	属性
+	Auto backup	自动备份
+	Automatic	自动
+	Automatic (16 bits for normal and height)	自动（法线与高度为 16 位）
+	Automatic (16-bit data, 8-bit color)	自动（16 位数据，8 位颜色）
+	Automatic Clip Planes	自动裁剪面
+	Automatic export when outputs change	输出变化时自动导出
+	Automation documentation...	自动化文档...
+	Autosave every (minutes, 0 = off)	自动保存间隔（分钟，0 = 关闭）
+	Axis	轴
+	Back	返回
+	Back to the selection's properties	返回所选对象的属性
+	Backface culling	背面剔除
+	Background Color	背景颜色
+	Background Type	背景类型
+	Background image...	背景图像...
+	Bad function	函数错误
+	Bake every control	烘焙每个控件
+	Base	基础
+	Base color, normal, roughness, metallic, height and ambient occlusion outputs with inputs already connected	基础颜色、法线、粗糙度、金属度、高度与环境光遮蔽输出，输入已连接
+	Base parameters	基础参数
+	Batch	批处理
+	Bind to input	绑定到输入
+	Binormal	副法线
+	Bit depth	位深度
+	Blends	混合
+	Blue	蓝色
+	Boolean	布尔
+	Bottom	底部
+	Bounding box	包围盒
+	Brick wall	砖墙
+	Brightness	亮度
+	Browse...	浏览...
+	Build tileable materials from noises, patterns and filters, see them live in 2D and 3D, and export the maps for any engine.	用噪声、图案和滤镜构建可平铺材质，在 2D 和 3D 中实时预览，并导出贴图用于任意引擎。
+	CPU ray tracer	CPU 光线追踪器
+	Cache	缓存
+	Camera	相机
+	Camera: drag to orbit, pan and zoom (C)	相机：拖拽以环绕、平移和缩放（C）
+	Cancel	取消
+	Cancel rendering	取消渲染
+	Cast	类型转换
+	Category	类别
+	Ceil	向上取整
+	Change Preview size while editing in Edit > Preferences. Exports use each node's configured output size.	编辑时可在 编辑 > 偏好设置 中更改预览尺寸。导出使用每个节点配置的输出尺寸。
+	Changes take effect when the graph input is created.	更改在图输入创建时生效。
+	Channels shown	显示的通道
+	Check at least one output to export	至少勾选一个要导出的输出
+	Check for updates...	检查更新...
+	Choose a folder to export to	选择导出到的文件夹
+	Choose a package	选择包
+	Choose a root graph	选择根图
+	Choose an export destination	选择导出目标位置
+	Choose an output of the expected type and connect it to a value source, such as a constant or variable input	选择期望类型的输出，并将其连接到值源（如常量或变量输入）
+	Choose variable	选择变量
+	Choose...	选择...
+	Clamp	钳制
+	Clear cache	清除缓存
+	Clear material assignments	清除材质指定
+	Clear nodes thumbnails	清除节点缩略图
+	Clear recent packages	清除最近项目
+	Click a node to show it here	点击节点在此显示
+	Clip planes	裁剪面
+	Close	关闭
+	Close all	全部关闭
+	Close expose parameter	关闭暴露参数
+	Close or confirm	关闭或确认
+	Close the Histogram panel	关闭直方图面板
+	Close the Information panel	关闭信息面板
+	Cloth	织物
+	Coat	清漆
+	Color	颜色
+	Color sampler: click the image to place it	颜色取样器：点击图像以放置
+	Comment	注释
+	Common	常用
+	Community	社区
+	Community (Discord)	社区（Discord）
+	Community (Discord)...	社区（Discord）...
+	Comparison	比较
+	Compute graph	计算图
+	Compute nodes thumbnails	计算节点缩略图
+	Computed {count} graph(s) in {ms} ms	在 {ms} 毫秒内计算了 {count} 个图
+	Computing...	计算中...
+	Connect an input to see its histogram	连接输入以查看其直方图
+	Console	控制台
+	Constant	常量
+	Control	控件
+	Cooker	处理器
+	Copper	铜色
+	Copy	复制
+	Copy Render to Clipboard	复制渲染结果到剪贴板
+	Copy image to the clipboard	复制图像到剪贴板
+	Copy info to clipboard	将信息复制到剪贴板
+	Copy selection	复制选区
+	Coral	珊瑚色
+	Cosine	余弦
+	Could not show the package file	无法显示包文件
+	Couldn't export	导出失败
+	Couldn't import	导入失败
+	Couldn't load	加载失败
+	Couldn't open	打开失败
+	Couldn't save	保存失败
+	Create	创建
+	Create graph from selection	从选区创建图
+	Create graph in	在以下位置创建图
+	Create nodes by dropping a wire on empty canvas	将连线拖放到空白画布上以创建节点
+	Cube	立方体
+	Cut	剪切
+	Cyan	青色
+	Cylinder	圆柱体
+	Dark	暗色
+	Darkening	加深
+	Default	默认
+	Default 3D view	默认 3D 视图
+	Default environment	默认环境
+	Default lighting state	默认灯光状态
+	Default value	默认值
+	Delete	删除
+	Delete and relink	删除并重连
+	Delete input	删除输入
+	Delete link	删除连线
+	Delete preset	删除预设
+	Delete selected links	删除选中的连线
+	Delete selection	删除选区
+	Depth	深度
+	Description	描述
+	Destination	目标
+	Diffuse roughness	漫反射粗糙度
+	DirectX (Y-)	DirectX（Y-）
+	Disable selection	禁用选择
+	Discard	丢弃
+	Disk limit (MiB, 0 = off)	磁盘上限（MiB，0 = 关闭）
+	Dispersion scale	色散缩放
+	Displacement	置换
+	Displacement scale	置换缩放
+	Display	显示
+	Display UVs in 2D View	在 2D 视图中显示 UV
+	Display settings	显示设置
+	Distance	距离
+	Distribute horizontally	水平分布
+	Distribute vertically	垂直分布
+	Division	除法
+	Documentation	文档
+	Documentation...	文档...
+	Dot Product	点积
+	Double-click a node to show it here	双击节点在此显示
+	Download	下载
+	Downloaded	已下载
+	Downloads the SBS and resources together in a ZIP.	将 SBS 和资源一起打包为 ZIP 下载。
+	Drag to connect; Alt-click to disconnect	拖拽连接；Alt+点击断开
+	Draw the UV layout of the 3D view's mesh over the image	在图像上绘制 3D 视图网格的 UV 布局
+	Drop to apply graph outputs	松开以应用图输出
+	Duplicate	重复
+	Duplicate selection	复制选区
+	Duplicate selection without link	复制选区（不保留连线）
+	Edit	编辑
+	Edit exposed input	编辑暴露的输入
+	Edit function	编辑函数
+	Edit function graph...	编辑函数图...
+	Edit node graph	编辑节点图
+	Edit properties	编辑属性
+	Edit settings	编辑设置
+	Emission	自发光
+	Empty	空
+	Empty package	空项目
+	Enable physical size from graph	启用来自图的物理尺寸
+	Enabled	已启用
+	Engine	引擎
+	Engine suspended: choose Suspend engine in the Tools menu again (Shift+Escape) to resume	引擎已挂起：再次在工具菜单选择“挂起引擎”（Shift+Escape）以恢复
+	Environment	环境
+	Environment background	环境背景
+	Environment image	环境图像
+	Environment shown behind the mesh by default	默认在网格后显示环境
+	Equal	等于
+	Exit	退出
+	Expected output	期望输出
+	Explorer	资源管理器
+	Exponential	指数
+	Export	导出
+	Export Tessellated Geometry...	导出细分几何体...
+	Export log...	导出日志...
+	Export material...	导出材质...
+	Export outputs	导出输出
+	Export outputs...	导出输出...
+	Export outputs... (Ctrl+Shift+E)	导出输出…（Ctrl+Shift+E）
+	Export settings saved	导出设置已保存
+	Exported	已导出
+	Exported color space	导出色彩空间
+	Exported without shader connections	已导出，但未连接着色器
+	Exporting material	正在导出材质
+	Expose Parameter	暴露参数
+	Expose as graph input	暴露为图输入
+	Expose as new graph input	暴露为新的图输入
+	Exposed parameters	已暴露的参数
+	Exposure	曝光
+	FX-Map	FX-Map
+	Far Clip Plane	远裁剪面
+	Favorites	收藏夹
+	File	文件
+	File names	文件名
+	Filter	筛选
+	Filters	滤镜
+	Fit	适配
+	Flip normal map Y (DirectX)	翻转法线贴图 Y（DirectX）
+	Float	浮点
+	Float2	浮点 2
+	Float3	浮点 3
+	Float4	浮点 4
+	Flood fill	泛洪填充
+	Floor	向下取整
+	Focal Length (mm)	焦距（mm）
+	Folder	文件夹
+	For the material graph: press the keys over the graph to add the node under the pointer	材质图：在图上方按键可添加指针下的节点
+	Format	格式
+	Fractional part	小数部分
+	Frame	框
+	Frame Color	框颜色
+	Frame all	显示全部
+	Frame all (F)	显示全部（F）
+	Frame all / the selection	显示全部 / 选区
+	Frame graph	适配图
+	Frames per second	每秒帧数
+	From graph	来自图
+	Front	正面
+	Full size	原始尺寸
+	Function	函数
+	Function Graph	函数图
+	Function graph	函数图
+	Function of	函数
+	Fuzz	绒布
+	General	常规
+	Geometry	几何体
+	Get variable	获取变量
+	Give feedback...	提供反馈...
+	Glossiness	光泽度
+	Go to pin	跳转到定位点
+	Graph	图
+	Graph instance	图的实例
+	Graph items	图项
+	Graph name	图名称
+	Graph output	图输出
+	Graph's size	图的尺寸
+	Graph...	图...
+	Graphs in this package	此项目中的图
+	Grayscale	灰度
+	Greater	大于
+	Greater or equal	大于或等于
+	Green	绿色
+	Grid	网格
+	Group	组
+	Height	高度
+	Height (parallax) depth	高度（视差）深度
+	Height depth (% of the mesh size)	高度深度（网格尺寸的百分比）
+	Height level	高度电平
+	Height level (0 = rises out of the surface)	高度级别（0 = 从表面凸出）
+	Height scale	高度缩放
+	Height technique	高度技术
+	Help	帮助
+	High (16 spp)	高（16 样本/像素）
+	Histogram	直方图
+	History	历史
+	Hollow box	空心盒
+	Home	主页
+	Home screen...	主页...
+	Icons	图标
+	Identifier	标识符
+	If...Else	条件（If / Else）
+	Image copied to the clipboard	图像已复制到剪贴板
+	Image information	图像信息
+	Import bitmap...	导入位图...
+	Import vector graphics...	导入矢量图形...
+	Imported	已导入
+	Include preview.png	包含 preview.png
+	Information	信息
+	Inner box	内盒
+	Input parameters	输入参数
+	Input previews	输入预览
+	Insert reroute dot	插入重路由点
+	Install...	安装...
+	Instance parameters	实例参数
+	Integer	整数
+	Intensity	强度
+	Interface scale	界面缩放
+	Invert zoom in views	反转视图缩放方向
+	Join the community (Discord)...	加入社区（Discord）...
+	Keep supported controls	保留受支持的控件
+	Keep the width and height the same	保持宽高一致
+	Keep the zoom when the image size changes; off keeps the image's size on screen	图像尺寸变化时保持缩放；关闭则保持图像的屏幕尺寸
+	Keep up to	最多保留
+	Key at	取值位置
+	Label	标签
+	Language	语言
+	Last compute	上次计算
+	Lava rock	熔岩岩
+	Layout	布局
+	Learn	学习
+	Left	左侧
+	Length	长度
+	Library	库
+	Library preview cache	库预览缓存
+	Light	亮色
+	Light: drag to move the first point light, which switches it on (L)	灯光：拖拽以移动第一个点光源，并将其开启（L）
+	Lights	灯光
+	Limit values to Min and Max	将值限制在最小值和最大值之间
+	Linear interpolation	线性插值
+	Link width and height	锁定宽高比
+	List	列表
+	Load State File With Mesh...	加载含网格的状态文件...
+	Load State File...	加载状态文件...
+	Load mesh...	加载网格...
+	Loaded	已加载
+	Logarithm	对数
+	Logical	逻辑
+	Low (1 spp)	低（1 样本/像素）
+	Lower	小于
+	Lower or equal	小于或等于
+	Luminance	亮度
+	MISSING	缺失
+	Main toolbar	主工具栏
+	Manage parameters	管理参数
+	Mat ball	材质球
+	Material	材质
+	Material exported	材质已导出
+	Material filters	材质滤镜
+	Material graph	材质图
+	MaterialCraft Project (*.mcraft)	MaterialCraft 项目（*.mcraft）
+	MaterialX export isn't available yet (#190)	MaterialX 导出暂不可用（#190）
+	Materials	材质
+	Maximum	最大值
+	Maximum stored previews	最多存储的预览数
+	Medium (4 spp)	中（4 样本/像素）
+	Medium dark	中等暗
+	Medium light	中等亮
+	Mesh Info	网格信息
+	Meshes	网格
+	Metallic Roughness	金属度-粗糙度
+	Metallic Roughness - Coated	金属度-粗糙度 - 涂层
+	Metallic Roughness - SSS	金属度-粗糙度 - 次表面散射
+	Metalness	金属度
+	Meters per scene unit	每场景单位的米数
+	Minimum	最小值
+	Misc	杂项
+	Missing function operation	缺少函数操作
+	Modulo	取模
+	Mossy ground	苔藓地面
+	Move the pointer over the image to read its pixels	将指针移到图像上以读取像素
+	Multiplication	乘法
+	Name	名称
+	Navigation Pin	导航定位点
+	Near Clip Plane	近裁剪面
+	Negation	取反
+	New	新建
+	New function graph	新函数图
+	New graph	新建图
+	New graph...	新建图...
+	New graph... (Ctrl+N)	新建图…（Ctrl+N）
+	New package	新包
+	New random seed	新的随机种子
+	Next pin	下一个图钉
+	Night	夜间
+	No font on this system can show this language	本系统没有能显示该语言的字体
+	No graph is open	没有打开的图
+	No graph with outputs	没有带输出的图
+	No matching node	没有匹配的节点
+	No plugins are installed. MaterialCraft does not load plugins yet.	未安装插件。MaterialCraft 暂不支持加载插件。
+	No presets yet	暂无预设
+	No recent packages	暂无最近项目
+	No suggested variables	无建议变量
+	Node creation shortcuts	节点创建快捷键
+	Node search (over the graph)	节点搜索（在图中）
+	Node-based procedural materials, built in pure Rust.	基于节点的程序化材质，纯 Rust 构建。
+	Noises	噪声
+	None	无
+	Normal	法线
+	Normal orientation	法线朝向
+	Normalize	归一化
+	Not	非
+	Not applied: the active graph or package changed while the file dialog was open	未应用：文件对话框打开期间活动图或包已更改
+	Not available yet	暂不可用
+	Not equal	不等于
+	Not saved:	未保存：
+	Nothing in this category yet	此分类中尚无任何内容
+	Nothing matches	无匹配项
+	OK	确定
+	One .mcmat archive: material.mtlx, material.json, resources/ and the optional preview.png	一个 .mcmat 存档：material.mtlx、material.json、resources/ 以及可选的 preview.png
+	Opacity	不透明度
+	Open	打开
+	Open a function graph or a processor's function to add this	打开函数图或处理器的函数以添加此项
+	Open a graph to add this	打开图以添加此项
+	Open an FX-Map to add this	打开 FX-Map 以添加此项
+	Open graph	打开图
+	Open node search	打开节点搜索
+	Open package...	打开项目...
+	Open package... (Ctrl+O)	打开项目…（Ctrl+O）
+	Open reference	打开引用
+	Open...	打开...
+	OpenGL (Y+)	OpenGL（Y+）
+	Opened	已打开
+	Opened with	打开于
+	Operator	运算符
+	Ops	运算
+	Or	或
+	Orthographic	正交
+	Output format	输出格式
+	Output node	输出节点
+	Output size	输出尺寸
+	Output's format	输出的格式
+	Outputs	输出
+	Overcast	阴天
+	Override Render Resolution	覆盖渲染分辨率
+	PBR material (outputs only)	PBR 材质（仅输出）
+	Package	包
+	Painted metal plates	喷漆金属板
+	Pan the camera	平移相机
+	Pan the graph	平移图
+	Parallax Occlusion	视差遮蔽
+	Parameters	参数
+	Parent graph	父图
+	Parent size	父级尺寸
+	Parent size:	父级尺寸：
+	Paste	粘贴
+	Pattern	图案
+	Patterns	图案
+	Perlin noise	Perlin 噪声
+	Perspective	透视
+	Phong tessellation	Phong 细分
+	Phong tessellation factor	Phong 细分因子
+	Pick an image file (a mesh map baked in TextureCraft)	选择一个图像文件（在 TextureCraft 中烘焙的网格贴图）
+	Pink	粉色
+	Pixels	像素
+	Plane	平面
+	Plane (hi-res)	平面（高分辨率）
+	Plot the square root of the counts, so small counts stay visible	绘制计数的平方根，使小计数仍可见
+	Plugin Manager	插件管理器
+	Plugin Manager...	插件管理器...
+	Plugins	插件
+	Plugins are not supported yet	暂不支持插件
+	Point Light 1	点光源 1
+	Point Light 2	点光源 2
+	Polished marble	抛光大理石
+	Position	位置
+	Power	幂
+	Preferences	偏好设置
+	Preferences...	偏好设置...
+	Preset name	预设名称
+	Presets	预设
+	Press keys, Backspace to clear, Esc to cancel	按键输入，Backspace 清空，Esc 取消
+	Preview	预览
+	Preview limit	预览限制
+	Preview resolution	预览分辨率
+	Preview size	预览尺寸
+	Preview size while editing	编辑时的预览尺寸
+	Previews rebuild as they come into view.	预览随进入视口而重建。
+	Previous pin	上一个图钉
+	Projection	投影
+	Projects	项目
+	Properties	属性
+	Publishing arrives with the new .mcmat format (#190); these options are kept for it	发布功能将随新的 .mcmat 格式（#190）推出；这些选项为其预留
+	Radius	半径
+	Radius scale	半径缩放
+	Raise the mesh by the height output	按高度输出抬升网格
+	Random	随机
+	Random seed	随机种子
+	Range	范围
+	Rebuild thumbnails	重建缩略图
+	Recent	最近
+	Recent documents	最近文档
+	Recent packages	最近项目
+	Recent packages list contains	最近包列表包含
+	Red	红色
+	Redo	重做
+	Redo (Ctrl+Y)	重做（Ctrl+Y）
+	Refresh	刷新
+	Relative to input	相对输入
+	Relative to parent	相对父级
+	Release notes...	发行说明...
+	Reload library	重新加载库
+	Reload resources	重新加载资源
+	Remove every node creation shortcut	移除所有节点创建快捷键
+	Remove from Favorites	从收藏夹移除
+	Remove function	移除函数
+	Remove the background image	移除背景图像
+	Remove the color sampler	移除颜色取样器
+	Rename	重命名
+	Render copied to the clipboard	渲染结果已复制到剪贴板
+	Render height	渲染高度
+	Render resolution	渲染分辨率
+	Render resolution scale	渲染分辨率缩放
+	Render time	渲染时间
+	Render width	渲染宽度
+	Renderer	渲染器
+	Renderer settings	渲染器设置
+	Repeat the image to check its tiling	重复图像以检查平铺效果
+	Report a bug	报告问题
+	Report a bug...	报告问题...
+	Reset	重置
+	Reset Common Parameters	重置常用参数
+	Reset Environment	重置环境
+	Reset Lights	重置灯光
+	Reset Material	重置材质
+	Reset Position	重置位置
+	Reset Scene	重置场景
+	Reset Selected	重置所选
+	Reset and view outputs in 3D view	重置并在 3D 视图查看输出
+	Reset layout	重置布局
+	Reset parameters	重置参数
+	Reset scene	重置场景
+	Reset to default	恢复默认
+	Resolution	分辨率
+	Resources	资源
+	Revert	还原
+	Right	右侧
+	Right-click a node parameter > Expose as graph input	右键节点参数 > 暴露为图输入
+	Right-click or Space to add operations; drag from an output dot to an input; the starred node is the result.	右键或空格以添加操作；从输出点拖拽到输入端；带星标的节点为结果。
+	Root graph	根图
+	Root node	根节点
+	Rotation	旋转
+	Rotation Angle	旋转角度
+	Roughness	粗糙度
+	Rounded cube	圆角立方体
+	Rounded cylinder	圆角圆柱
+	Rusty metal	锈蚀金属
+	SBS XML Package (*.sbs)	SBS XML 包（*.sbs）
+	SVG	SVG
+	Sample Color	采样颜色
+	Sample Gray	采样灰度
+	Sample count	采样数
+	Samplers	采样器
+	Samples	采样
+	Samples per pixel side	每像素每边采样数
+	Save	保存
+	Save (Ctrl+S)	保存（Ctrl+S）
+	Save Current State As Default	将当前状态保存为默认
+	Save Current State As Default, in the 3D view's Scene menu, saves the whole view here	3D 视图场景菜单中的“将当前状态保存为默认”会在此保存整个视图
+	Save Current State...	保存当前状态...
+	Save Render...	保存渲染结果...
+	Save all	全部保存
+	Save as...	另存为...
+	Save changes to	保存更改到
+	Save image...	保存图像...
+	Save package	保存项目
+	Save preset	保存预设
+	Save settings	保存设置
+	Saved	已保存
+	Saved as the default 3D view	已保存为默认 3D 视图
+	Saving a render needs the desktop app; copy it to the clipboard instead	保存渲染结果需要桌面版应用；请改为复制到剪贴板
+	Scene	场景
+	Scene browser	场景浏览器
+	Scene stats	场景统计
+	Search	搜索
+	Search FX-Map nodes	搜索 FX-Map 节点
+	Search by shortcut	按快捷键搜索
+	Search functions	搜索函数
+	Search functions...	搜索函数...
+	Search nodes...	搜索节点...
+	Select a node	选择一个节点
+	Select a node to edit its parameters	选择节点以编辑其参数
+	Select all	全选
+	Select an entry and click the star to add it to Favorites	选择一个条目并点击星标以添加到收藏夹
+	Select downstream nodes	选择下游节点
+	Select output	选择输出
+	Select upstream nodes	选择上游节点
+	Select: click the mesh (Shift+click with any tool)	选择：点击网格（任何工具下 Shift+点击）
+	Selected	已选择
+	Selected max	所选最大值
+	Selected pixels	所选像素
+	Selected range	所选范围
+	Send to TextureCraft	发送到 TextureCraft
+	Sent to TextureCraft: find it on the shelf under My smart materials	已发送到 TextureCraft：可在“我的智能材质”书架中找到
+	Set as output node	设为输出节点
+	Set as root	设为根节点
+	Set function...	设置函数...
+	Shader	着色器
+	Shadows	阴影
+	Shortcuts	快捷键
+	Shortcuts list...	快捷键列表...
+	Show a checkerboard behind transparent pixels	在透明像素后显示棋盘格
+	Show all assigned	显示全部已分配
+	Show alpha channel	显示 Alpha 通道
+	Show at startup	启动时显示
+	Show in the 2D view	在 2D 视图中显示
+	Show node thumbnails	显示节点缩略图
+	Show nodes for other graph types	显示其他图类型的节点
+	Show nodes not in MaterialCraft yet	显示 MaterialCraft 中尚不存在的节点
+	Show the environment behind the mesh	在网格后显示环境
+	Show the image in the proportions of the graph's physical size	按图的物理尺寸比例显示图像
+	Show the library as a list	以列表显示库
+	Showing	正在显示
+	Shown on the mesh	显示在网格上
+	Side	侧面
+	Sine	正弦
+	Size	尺寸
+	Snap to grid	对齐网格
+	Source normals	源法线
+	Specific parameters	特定参数
+	Specular	镜面反射
+	Specular Glossiness	镜面光泽度
+	Sphere	球体
+	Sphere 2 tiles	双贴图球体
+	Sqrt	平方根
+	Square root	平方根
+	Start export	开始导出
+	Start from a template	从模板开始
+	Step	步
+	Stone tiles	石砖
+	Stored with the state; this renderer does not show it	随状态存储；此渲染器不显示它
+	Studio	影棚
+	Studio Backdrop	摄影棚背景
+	Subsurface	次表面
+	Subtraction	减法
+	Sunset	日落
+	Suspend engine	挂起引擎
+	Swap links	交换连线
+	Swizzle	分量重排（Swizzle）
+	Tab key shows the node search	Tab 键显示节点搜索
+	Tangent	正切
+	Technical requirements...	技术需求...
+	Template	模板
+	Templates	模板
+	Tessellation	细分
+	Tessellation + Displacement	细分 + 置换
+	Text	文本
+	Texture generators	贴图生成器
+	Textures	贴图
+	The background image could not be shown	无法显示背景图像
+	The built-in default is in use	正在使用内置默认值
+	The colors are already multiplied by their alpha	颜色已预先乘以其 Alpha
+	The copies are numbered files in	副本是位于以下位置的编号文件：
+	The file dialog could not be shown	无法显示文件对话框
+	The instanced graph is missing	实例化的图缺失
+	The log could not be saved	无法保存日志
+	The pixel under the color sampler	颜色取样器下方的像素
+	The pixel under the pointer	指针下方的像素
+	The point lights cast shadows	点光源投射阴影
+	The render could not be encoded	无法编码渲染结果
+	The values are sRGB encoded; off shows them as linear light	值为 sRGB 编码；关闭则显示为线性光
+	Thickness	厚度
+	Thin walled	薄壁
+	Thin-film	薄膜
+	This function can't use this node	此函数无法使用此节点
+	This graph exposes no inputs	此图没有暴露任何输入
+	This graph has no outputs	此图没有输出
+	This package	此项目
+	This shader has no parameters	此着色器没有参数
+	Tile 3x3	3x3 平铺
+	Tiling	平铺
+	Tiling (H and V)	平铺（水平与垂直）
+	Title	标题
+	Title Visible	标题可见
+	To Float	转为浮点
+	To Integer	转为整数
+	Tools	工具
+	Top	顶部
+	Torus	圆环体
+	Transforms	变换
+	Transmission	透射
+	Transparency (alpha)	透明度（alpha）
+	Triangles	三角形
+	Troubleshooting...	故障排查...
+	Turn the environment	旋转环境
+	Tutorials	教程
+	Tutorials...	教程...
+	Type / Editor	类型 / 编辑器
+	UV Tile	UV 瓦片
+	UV scale U	UV 缩放 U
+	UV scale V	UV 缩放 V
+	UVs	UV 坐标
+	Unassigned	未分配
+	Unbind	解绑
+	Undo	撤销
+	Undo (Ctrl+Z)	撤销（Ctrl+Z）
+	Undo history (steps)	撤销历史（步数）
+	Uniform Color	纯色
+	Unlit	无光照
+	Unsaved changes	未保存的更改
+	Use Save as for:	“另存为”用于：
+	Use as result	用作结果
+	Use the built-in default	使用内置默认值
+	Use this parameter; off reads as if the material had none	使用此参数；关闭则读取为材质没有该参数
+	Use viewport resolution	使用视口分辨率
+	Used range	已用范围
+	Value	值
+	Variable name	变量名
+	Variables	变量
+	Vector	向量
+	Vector Float2	向量 Float2
+	Vector Float3	向量 Float3
+	Vector Float4	向量 Float4
+	Version	版本
+	Vertex Color	顶点颜色
+	Vertex tangent space	顶点切线空间
+	Vertices	顶点
+	View in 2D view	在 2D 视图中查看
+	View output in 2D view	在 2D 视图中查看输出
+	View outputs in 3D view	在 3D 视图查看输出
+	View outputs in 3D view when opening a graph	打开图时在 3D 视图查看输出
+	Viewpoint	视点
+	Views	视图
+	Violet	紫色
+	Weathering	风化
+	Weight	权重
+	Welcome to MaterialCraft	欢迎使用 MaterialCraft
+	What's new	新功能
+	What's new...	新功能...
+	Wicker weave	藤编
+	Windows	窗口
+	Wireframe	线框
+	Wood planks	木板
+	Woven fabric	编织布料
+	Your changes will be lost if you don't save them.	如果不保存，你的更改将会丢失。
+	Zoom in	放大
+	Zoom out	缩小
+	Zoom the graph and the views	缩放图与视图
+	bits	位
+	color space	色彩空间
+	files	文件
+	full size	原始尺寸
+	function	函数
+	function nodes	函数节点
+	is already the shortcut of	已是以下项的快捷键：
+	not available yet	暂不可用
+	packages	个包
+	packages saved	个包已保存
+	placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)	占位节点代表 MaterialCraft 尚不具备的节点（见上方警告）
+	threads	线程
+	versions	个版本
+	warnings: see the Console	警告：查看控制台
+	{count} node(s) failed: see the graph	{count} 个节点失败：查看图
+	{format} export isn't available yet	{format} 导出暂不可用
+	{name}: {count} entries	{name}：{count} 个条目
+# Port gap fill (0.5.0): dialog/menu strings missing from the catalog above;
+# trailing ellipsis form of each translation matches its source text.
+	Advanced Options	高级选项
+	Art & Illustration	艺术插画
+	Artboards	画板
+	At most 256 document presets can be saved	最多可保存 256 个文档预设
+	Background Contents	背景内容
+	Bitmap	位图
+	Black	黑色
+	Blank Document Presets	空白文档预设
+	Blank Document Presets ({n})	空白文档预设（{n}）
+	CMYK Color	CMYK 颜色
+	Color Mode	颜色模式
+	Color Profile	色彩配置文件
+	Custom	自定义
+	Custom background color	自定义背景色
+	Custom…	自定义…
+	Default Size	默认尺寸
+	Default {app} Size	默认 {app} 尺寸
+	Document Name	文档名称
+	Don't Color Manage	不进行色彩管理
+	Film & Video	影视
+	Height Unit	高度单位
+	Lab Color	Lab 颜色
+	Landscape	横向
+	Mobile	移动端
+	New Document	新建文档
+	No saved presets yet.	尚无已保存的预设。
+	Orientation	方向
+	Photo	照片
+	Pixel Aspect Ratio	像素宽高比
+	Portrait	纵向
+	Preset Categories	预设分类
+	Preset Details	预设详情
+	Preset Name	预设名称
+	Print	印刷
+	RGB Color	RGB 颜色
+	Resolution Unit	分辨率单位
+	Save Document Preset	保存文档预设
+	Save Preset	保存预设
+	Saved Presets	已保存的预设
+	Square Pixels	方形像素
+	Transparent	透明
+	Untitled-1	未命名-1
+	Web	网页
+	White	白色
+	Width	宽度
+	Width Unit	宽度单位
+	Working	工作
+	Working: {name}	工作：{name}
+	Your Recent Items ({n})	最近项目（{n}）
+	{size} · {mode}, {depth}	{size} · {mode}，{depth}
+	{title} · {size} · {mode} · {background}	{title} · {size} · {mode} · {background}
+	{width} × {height} {unit} @ {resolution}	{width} × {height} {unit} @ {resolution}
+	Close package	关闭项目
+	Compute outputs	计算输出
+	Dependency manager...	依赖管理器...
+	Export with dependencies...	带依赖导出...
+	Open dependencies	打开依赖
+	Save a copy as...	另存副本...
+	Show in folder...	在文件夹中显示...

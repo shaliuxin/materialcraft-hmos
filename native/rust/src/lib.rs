@@ -249,6 +249,18 @@ fn worker_loop(rx: mpsc::Receiver<Message>, config: Config) {
     log::info!("MaterialCraft worker starting (device: {}, scale: {})",
                config.device_type, config.scale);
 
+    // OHOS PORT FIX: upstream resolves user data to `$HOME/Documents/MaterialCraft/<sub>`
+    // (user_directory.rs). On OHOS the process HOME is unset/read-only, so every write there
+    // fails with "permission denied" (the status bar showed "Autosave failed: permission denied").
+    // `data_root::install` is the documented hook ("only the desktop app calls this, once,
+    // before any window"); point it at the sandbox `files` dir from the ArkTS config so
+    // autosave/settings have a writable home.
+    let data_root = std::path::PathBuf::from(&config.files);
+    match materialcraft_ui_egui::data_root::install(data_root.clone()) {
+        Ok(()) => log::info!("MaterialCraft data root installed: {}", data_root.display()),
+        Err(e) => log::error!("MaterialCraft data root install failed: {e}"),
+    }
+
     let scale = if config.scale.is_finite() && config.scale > 0.0 {
         config.scale
     } else {

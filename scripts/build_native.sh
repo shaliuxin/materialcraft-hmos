@@ -23,7 +23,7 @@ with open(sys.argv[1], encoding="utf-8") as f:
 PYVERSION
 )}"
 [[ "$HAP_VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { echo "Invalid HAP version: $HAP_VERSION" >&2; exit 2; }
-ARGS=()
+ARGS=(--locked)
 case "$PROFILE" in release) ARGS+=(--release);; debug) ARGS+=(--profile dev);; *) echo 'Profile must be release or debug' >&2; exit 2;; esac
 
 # Windows-vs-Unix compiler selection.
@@ -77,13 +77,13 @@ for target in $TARGETS; do
         "CC_${suffix}=$compiler" "AR_${suffix}=$SDK/llvm/bin/llvm-ar" \
         "CARGO_TARGET_${upper}_LINKER=$compiler" \
         "MATERIALCRAFT_HAP_VERSION=$HAP_VERSION" \
-        cargo build --locked --manifest-path "$ROOT/native/rust/Cargo.toml" --target "$target" "${ARGS[@]}"
+        cargo build --manifest-path "$ROOT/native/rust/Cargo.toml" --target "$target" "${ARGS[@]}"
   else
     compiler="$SDK/llvm/bin/$target-clang"
     env "CC_${suffix}=$compiler" "AR_${suffix}=$SDK/llvm/bin/llvm-ar" \
         "CARGO_TARGET_${upper}_LINKER=$compiler" \
         "MATERIALCRAFT_HAP_VERSION=$HAP_VERSION" \
-        cargo build --locked --manifest-path "$ROOT/native/rust/Cargo.toml" --target "$target" "${ARGS[@]}"
+        cargo build --manifest-path "$ROOT/native/rust/Cargo.toml" --target "$target" "${ARGS[@]}"
   fi
 done
 echo "Native build complete for: $TARGETS"

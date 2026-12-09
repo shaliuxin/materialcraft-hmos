@@ -135,16 +135,6 @@ impl State {
             }
         }
         let pos = Pos2::new(input.x / scale, input.y / scale);
-        // Diagnosis (0.5.0 on-device input regression): log every converted input position so
-        // hilog shows exactly where egui thinks the platform touch landed.
-        log::info!(
-            "MaterialCraft input kind={} pos=({:.1},{:.1}) scale={:.2} pts={}",
-            input.kind,
-            pos.x,
-            pos.y,
-            scale,
-            input.points.len()
-        );
         match input.kind.as_str() {
             "touch" => {
                 let next: BTreeMap<u64, Pos2> = input

@@ -35,3 +35,9 @@ signing/
 # --- crash dumps / logs ---
 *.dmp
 hmlogs/
+
+# --- Vendored craft-libs mirror (fetched separately; 144M, not committed) ---
+third_party/craft-libs-ohos/
+
+# --- On-device diagnostic artifacts (hilog dumps, screenshots, scripts) ---
+mc_touch/

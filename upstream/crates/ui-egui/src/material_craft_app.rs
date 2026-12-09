@@ -175,6 +175,27 @@ impl MaterialCraftApp {
         Self::install_runtime_with_system(ctx, frame, Arc::new(craft_window::system::NoWindows), false)
     }
 
+    /// PORT (OHOS): the eframe host hand-off for platforms without eframe. This is the body of the
+    /// `raw_input_hook` trait method below, exposed as an inherent method so the OHOS render loop
+    /// (native/rust) can make the same once-per-frame hand-off eframe makes: the runtime receives
+    /// the app's root env, command states, overrides, catalog and Host before the frame's passes,
+    /// and the commands fired since the last frame land in `self.fired` for `step` to run. Without
+    /// it the runtime never sees the app's command catalog and the command widgets fall back to
+    /// their raw ids.
+    pub fn host_frame_input(&mut self, ctx: &egui::Context) {
+        craft_ui::shell::embed::before_input(ctx, |output| {
+            self.fired.extend(output.fired);
+            let mut states = std::mem::take(&mut self.command_states);
+            commands::states(self, ctx, &mut states);
+            self.command_states = states;
+            let mut input = craft_ui::runtime::frame::FrameInput::new(appearance::root_env(&self.ui.prefs));
+            input.commands =
+                craft_ui::runtime::commands::CommandInput::new().states(&self.command_states).overrides(self.overrides.clone()).catalog(self.catalog.clone());
+            input.host = Some(self.host.clone());
+            input
+        });
+    }
+
     fn install_runtime_with_system(
         ctx: &egui::Context,
         frame: Option<craft_window::policy::Decision>,

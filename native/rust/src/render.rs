@@ -215,11 +215,20 @@ impl GpuRender {
         let mut data = egui::FontData::from_owned(bytes);
         // HarmonyOS_Sans_SC is a single face at index 0.
         data.index = 0;
-        let mut defs = materialcraft_ui_egui::theme::font_definitions();
+        // Merge into the LIVE definitions instead of rebuilding from
+        // `theme::font_definitions()`: the craft font stack installs named families
+        // (SEMIBOLD / TAB_TITLE) whose faces are Latin-only, and rebuilding dropped them,
+        // so egui drew every semibold-role CJK string (dialog titles, section headings)
+        // as .notdef boxes. Appending the CJK face to every family chain gives those
+        // roles real glyphs; the face sits last in each chain, so primary faces keep priority.
+        let mut defs = ctx.fonts(|fv| fv.definitions().clone());
         let name = "system-cjk".to_string();
         defs.font_data.insert(name.clone(), std::sync::Arc::new(data));
-        defs.families.entry(egui::FontFamily::Proportional).or_default().push(name.clone());
-        defs.families.entry(egui::FontFamily::Monospace).or_default().push(name);
+        for list in defs.families.values_mut() {
+            if !list.contains(&name) {
+                list.push(name.clone());
+            }
+        }
         ctx.set_fonts(defs);
         log::info!("MaterialCraft: installed CJK font {} ({} bytes)", path.display(), size);
         true
@@ -476,6 +485,17 @@ impl GpuRender {
                 materialcraft_engine::new_session(),
                 ui,
             ));
+            // TOUCH ROOT-CAUSE FIX (0.5.0): `App::headless` installs no craft runtime — its own doc
+            // says "no runtime and no Context"; the upstream tests install it themselves with
+            // `install_headless_runtime`. Without `runtime::install` the RuntimePlugin is never on
+            // the context, so `pointer::begin` never runs, the craft `PointerFrame` stays empty on
+            // every frame (device probes: e_down=true pf_press=false), and every craft-side input
+            // gate — memo replay, press routing, part clicks, menu opening — is blind: touch dead.
+            // Install the headless runtime once, before the first pass. NoWindows is the right
+            // window system here: synthetic pointer events are the only input, as the doc says.
+            if let Err(error) = App::install_headless_runtime(&self.egui_ctx, None) {
+                log::error!("MaterialCraft runtime install failed: {error}");
+            }
             // The headless app's Host answers every file pick Cancelled by default; install the
             // platform file service so the picker driven in `drive_file_dialogs` can answer.
             if let Some(app) = app.as_mut() {
@@ -489,20 +509,23 @@ impl GpuRender {
         // theme::install inside step), so it becomes the last set_fonts and is not clobbered. A
         // local flag keeps it a read-from-disk-at-most-once without borrowing self in the closure.
         let mut cjk_applied = self.cjk_done;
+        // The eframe host hand-off (raw_input_hook equivalent), once per frame before the frame's
+        // passes: the runtime receives the app's root env, command states, overrides, catalog and
+        // Host; the commands fired since the last frame land in `app.fired` for `step` to run.
+        // Without it the runtime never sees the command catalog and the toolbar/node widgets fall
+        // back to their raw ids (ui.newGraph, file.open, ...).
+        if let Some(app) = app.as_mut() {
+            app.host_frame_input(&self.egui_ctx);
+        }
         let full_output = self.egui_ctx.run_ui(raw_input, |ui| {
             // TEMP PROBE (touch-regression diagnosis): unthrottled view of what egui itself
             // ingested from RawInput on any frame that carried events. Remove after diagnosis.
-            ui.ctx().input(|i| {
-                if !i.events.is_empty() {
-                    log::info!(
-                        "MC probe in-ui events={} latest_pos={:?} any_down={} interact={:?}",
-                        i.events.len(),
-                        i.pointer.latest_pos(),
-                        i.pointer.any_down(),
-                        i.pointer.interact_pos()
-                    );
-                }
-            });
+            // LOCK-SAFETY RULE (egui 079906a4: Context = Arc<RwLock<ContextImpl>>): every read
+            // of egui state goes through read() or write() on that RwLock. A same-thread read()
+            // nested inside a write() closure (e.g. interactive_rects_last_pass() called inside
+            // ctx.input(...) or ctx.input_for(...)) deadlocks the worker on frame 1. So: collect
+            // each read-path value at the TOP LEVEL of this closure, one call per statement, and
+            // only log afterwards.
             if let Some(app) = app.as_mut() {
                 for (id, params_json) in &commands {
                     let params: serde_json::Value = serde_json::from_str(params_json)
