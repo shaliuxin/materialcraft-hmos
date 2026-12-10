@@ -248,9 +248,13 @@ void Touch(OH_NativeXComponent* c, void* window) {
     OH_NativeXComponent_TouchPointToolType tool = OH_NATIVEXCOMPONENT_TOOL_TYPE_FINGER;
     if (index < e.numPoints && index < OH_NATIVE_XCOMPONENT_MAX_TOUCH_POINTS_NUMBER)
         OH_NativeXComponent_GetTouchPointToolType(c, index, &tool);
-    // Finger or stylus (手写笔) drives the primary pointer; ignore other tool types.
+    // Finger or stylus (手写笔) drives the primary pointer; ignore other tool types
+    // (eraser/brush/etc.). A real mouse does NOT arrive here on this device (it uses the
+    // dedicated MouseCallback, see MouseDispatch); TOOL_TYPE_MOUSE is still accepted as a
+    // harmless fallback in case a future OS build mirrors mouse onto the touch channel.
     if (tool != OH_NATIVEXCOMPONENT_TOOL_TYPE_FINGER &&
-        tool != OH_NATIVEXCOMPONENT_TOOL_TYPE_PEN) return;
+        tool != OH_NATIVEXCOMPONENT_TOOL_TYPE_PEN &&
+        tool != OH_NATIVEXCOMPONENT_TOOL_TYPE_MOUSE) return;
     if (e.type == OH_NATIVEXCOMPONENT_CANCEL) {
         touchId = -1;
         Json("{\"kind\":\"blur\"}");
@@ -278,7 +282,8 @@ void Touch(OH_NativeXComponent* c, void* window) {
         OH_NativeXComponent_TouchPointToolType pointTool = OH_NATIVEXCOMPONENT_TOOL_TYPE_FINGER;
         OH_NativeXComponent_GetTouchPointToolType(c, i, &pointTool);
         if ((pointTool != OH_NATIVEXCOMPONENT_TOOL_TYPE_FINGER &&
-             pointTool != OH_NATIVEXCOMPONENT_TOOL_TYPE_PEN) ||
+             pointTool != OH_NATIVEXCOMPONENT_TOOL_TYPE_PEN &&
+             pointTool != OH_NATIVEXCOMPONENT_TOOL_TYPE_MOUSE) ||
             point.type == OH_NATIVEXCOMPONENT_UP || point.type == OH_NATIVEXCOMPONENT_CANCEL ||
             (point.id == e.id && e.type == OH_NATIVEXCOMPONENT_UP) ||
             !std::isfinite(point.x) || !std::isfinite(point.y)) continue;
@@ -357,7 +362,46 @@ void Hover(OH_NativeXComponent* c, bool isHover) {
 }
 
 OH_NativeXComponent_Callback callbacks{SurfaceCreated, SurfaceChanged, SurfaceDestroyed, Touch};
-OH_NativeXComponent_MouseEvent_Callback mouseCallbacks{nullptr, nullptr};
+
+// Mouse events arrive ONLY on the dedicated MouseCallback channel, never as
+// TOOL_TYPE_MOUSE touch points (verified on device: the Touch callback never fires
+// for a real mouse). The old code registered {nullptr, nullptr}, so every mouse
+// event was dropped and the app looked "dead" to a mouse while touch worked.
+//
+// NDK action -> Rust pointer action: 0 down, 1 up, 2 move, 3 cancel.
+static int MapMouseAction(OH_NativeXComponent_MouseEventAction a) {
+    switch (a) {
+        case OH_NATIVEXCOMPONENT_MOUSE_PRESS:   return 0;
+        case OH_NATIVEXCOMPONENT_MOUSE_RELEASE: return 1;
+        case OH_NATIVEXCOMPONENT_MOUSE_MOVE:    return 2;
+        case OH_NATIVEXCOMPONENT_MOUSE_CANCEL:  return 3;
+        default:                                return 2; // NONE/unknown -> move (carry position)
+    }
+}
+// NDK button -> Rust pointer button: 1 right, 2 middle, else primary.
+static int MapMouseButton(OH_NativeXComponent_MouseEventButton b) {
+    if (b == OH_NATIVEXCOMPONENT_RIGHT_BUTTON)  return 1;
+    if (b == OH_NATIVEXCOMPONENT_MIDDLE_BUTTON) return 2;
+    return 0; // LEFT / BACK / FORWARD / NONE -> primary
+}
+static void MouseDispatch(OH_NativeXComponent* c, void* window) {
+    if (!Enter(c)) return;
+    OH_NativeXComponent_MouseEvent ev{};
+    if (OH_NativeXComponent_GetMouseEvent(c, window, &ev) != OH_NATIVEXCOMPONENT_RESULT_SUCCESS) return;
+    // Coordinates: the NDK header claims "Unit: vp", but on this device x/y are
+    // reported in physical pixels local to the component (screenX - x == window
+    // left, screenY - y == window top + title bar). That is exactly the same space
+    // the touch path uses, so pass them through and let Rust divide by scale.
+    std::string message = "{\"kind\":\"pointer\",\"action\":" + std::to_string(MapMouseAction(ev.action)) +
+        ",\"button\":" + std::to_string(MapMouseButton(ev.button)) +
+        ",\"x\":" + std::to_string(ev.x) + ",\"y\":" + std::to_string(ev.y) + "}";
+    Json(message);
+}
+static void MouseHoverCb(OH_NativeXComponent*, bool) {
+    // Hover enter/leave needs no action: egui tracks hover from PointerMoved, and
+    // any stale press is cleared by the blur/cancel path.
+}
+OH_NativeXComponent_MouseEvent_Callback mouseCallbacks{MouseDispatch, MouseHoverCb};
 
 // Register the shared callback set for one XComponent (main window, key 0).
 bool RegisterComponent(OH_NativeXComponent* c) {
@@ -379,6 +423,9 @@ bool RegisterComponent(OH_NativeXComponent* c) {
     OH_LOG_Print(LOG_APP, LOG_INFO, 0xD001, "MaterialCraft",
         "Registering XComponent callbacks id=%{public}s", id);
     OH_NativeXComponent_RegisterCallback(c, &callbacks);
+    // Mouse input lives on its own NDK channel (not the touch callback), so it must be
+    // registered explicitly or every mouse event is silently dropped.
+    OH_NativeXComponent_RegisterMouseEventCallback(c, &mouseCallbacks);
     OH_NativeXComponent_RegisterKeyEventCallbackWithResult(c, Key);
     OH_NativeXComponent_RegisterBlurEventCallback(c, Blur);
     OH_NativeXComponent_RegisterUIInputEventCallback(c, Axis, ARKUI_UIINPUTEVENT_TYPE_AXIS);
